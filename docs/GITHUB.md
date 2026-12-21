@@ -25,8 +25,13 @@
 поэтому репозиторий создан **приватным**, а публичным его делаешь ты:
 
 ```bash
-gh repo edit SubarashiCryChan/animelib-extension --visibility public --visibility-change-description
+gh repo edit SubarashiCryChan/animelib-extension \
+  --visibility public --accept-visibility-change-consequences
 ```
+
+Флаг `--accept-visibility-change-consequences` обязателен: `gh repo edit --help` говорит,
+что при использовании `--visibility` без него команда не выполняется. Проверено локально,
+команда не запускалась — репозиторий остаётся приватным до твоего решения.
 
 ## Чего в git нет — и это не потеря
 
