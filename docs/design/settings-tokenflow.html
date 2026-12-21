@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-width" content="412">
+<meta name="artboard-height" content="8000">
+<title>Animelib · настройки источника — Вариация D · поток состояния токена</title>
+<style>
+:root{
+  --font-body:system-ui,sans-serif;
+  --font-display:system-ui,sans-serif;
+  --font-mono:ui-monospace,monospace;
+  --text-2xl:72px;
+  --text-base:16px;
+  --text-lg:24px;
+  --text-md:18px;
+  --text-sm:14px;
+  --text-xl:48px;
+  --text-xs:12px;
+  --space-1:4px;
+  --space-10:40px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --space-7:28px;
+  --space-8:32px;
+  --space-9:36px;
+  --radius-full:999px;
+  --radius-lg:20px;
+  --radius-md:12px;
+  --radius-sm:6px;
+  --shadow-card:none;
+  --shadow-raised:none;
+  --color-accent:#24634d;
+  --color-bg:#faf9f6;
+  --color-border:#dedfd8;
+  --color-on-accent:#ffffff;
+  --color-surface:#ffffff;
+  --color-surface-raised:#f2f1ec;
+  --color-text:#202420;
+  --color-text-muted:#5b625b;
+  --artboard-width:412px;
+  --row-hit:56px;
+  --switch-w:36px;
+  --switch-h:20px;
+  --switch-knob:16px;
+  --switch-pad:2px;
+  --dialog-w:312px;
+}
+[data-theme="light"]{
+  --color-accent:#24634d;
+  --color-bg:#faf9f6;
+  --color-border:#dedfd8;
+  --color-on-accent:#ffffff;
+  --color-surface:#ffffff;
+  --color-surface-raised:#f2f1ec;
+  --color-text:#202420;
+  --color-text-muted:#5b625b;
+}
+[data-theme="dark"]{
+  --color-accent:#a5d8bb;
+  --color-bg:#171c19;
+  --color-border:#3c4940;
+  --color-on-accent:#17281f;
+  --color-surface:#222a25;
+  --color-surface-raised:#2d3831;
+  --color-text:#f2f3ed;
+  --color-text-muted:#b1bdb3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font-body);
+  background:var(--color-surface-raised);
+  color:var(--color-text);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+p,h1,h2,h3,ul,li{margin:0;padding:0}
+ul{list-style:none}
+strong{font-weight:600;color:var(--color-text)}
+.artboard{width:100%;max-width:var(--artboard-width);margin:0 auto;background:var(--color-surface-raised)}
+.theme{background:var(--color-bg);color:var(--color-text)}
+.theme + .theme{border-top:1px solid var(--color-border)}
+
+/* ---------- masthead ---------- */
+.masthead{
+  background:var(--color-bg);color:var(--color-text);
+  padding:var(--space-7) var(--space-5) var(--space-6);
+  border-bottom:1px solid var(--color-border);
+}
+.kicker{
+  font-size:var(--text-xs);line-height:1.4;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:600;color:var(--color-text-muted);
+}
+.masthead-title{
+  margin-top:var(--space-2);font-size:var(--text-lg);line-height:1.2;font-weight:600;
+  color:var(--color-text);
+}
+.masthead-sub{
+  margin-top:var(--space-3);font-size:var(--text-sm);line-height:1.5;
+  color:var(--color-text-muted);
+}
+.flow-map{
+  margin-top:var(--space-4);padding-top:var(--space-3);
+  border-top:1px solid var(--color-border);
+  font-size:var(--text-sm);line-height:1.5;color:var(--color-text);
+  overflow-wrap:anywhere;
+}
+
+/* ---------- theme sections ---------- */
+.theme-head{
+  padding:var(--space-6) var(--space-5) var(--space-5);
+  border-bottom:1px solid var(--color-border);
+  background:var(--color-bg);
+}
+.theme-kicker{
+  font-size:var(--text-xs);line-height:1.4;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:600;color:var(--color-text-muted);
+}
+.theme-title{
+  margin-top:var(--space-2);font-size:var(--text-md);line-height:1.3;font-weight:600;
+  color:var(--color-text);
+}
+.theme-sub{
+  margin-top:var(--space-2);font-size:var(--text-sm);line-height:1.5;
+  color:var(--color-text-muted);
+}
+
+/* ---------- flow rail ---------- */
+.flow{
+  padding:var(--space-5) var(--space-4) var(--space-7);
+  display:flex;flex-direction:column;gap:var(--space-4);
+  background:var(--color-bg);
+}
+.step{min-width:0}
+.cap{margin-bottom:var(--space-2);min-width:0}
+.cap-title{
+  font-size:var(--text-sm);line-height:1.4;font-weight:600;color:var(--color-text);
+  overflow-wrap:anywhere;
+}
+.cap-meta{
+  margin-top:var(--space-1);font-size:var(--text-xs);line-height:1.45;
+  color:var(--color-text-muted);overflow-wrap:anywhere;
+}
+
+/* ---------- transition annotation (outside the user screen) ---------- */
+.link{display:flex;align-items:flex-start;gap:var(--space-3);min-width:0}
+.link-mark{
+  flex:none;width:var(--space-5);text-align:center;
+  font-size:var(--text-base);line-height:1.4;color:var(--color-text-muted);
+}
+.link-text{
+  flex:1 1 auto;min-width:0;
+  border-left:1px solid var(--color-border);
+  padding-left:var(--space-3);
+  font-size:var(--text-sm);line-height:1.5;color:var(--color-text);
+  overflow-wrap:anywhere;
+}
+
+/* ---------- the platform settings screen ---------- */
+.screen{
+  background:var(--color-bg);color:var(--color-text);
+  border:1px solid var(--color-border);border-radius:var(--radius-md);
+  overflow:hidden;max-width:100%;min-width:0;
+}
+.appbar{
+  padding:var(--space-4) var(--space-4) var(--space-3);
+  border-bottom:1px solid var(--color-border);
+}
+.appbar-title{
+  font-size:var(--text-lg);line-height:1.25;font-weight:600;color:var(--color-text);
+  overflow-wrap:anywhere;
+}
+.cat{
+  padding:var(--space-5) var(--space-4) var(--space-2);
+  font-size:var(--text-base);line-height:1.35;font-weight:600;color:var(--color-text-muted);
+  overflow-wrap:anywhere;
+}
+.group{background:var(--color-bg)}
+.row{
+  display:flex;align-items:center;gap:var(--space-4);
+  min-height:var(--row-hit);max-width:100%;
+  padding:var(--space-3) var(--space-4);
+  border-bottom:1px solid var(--color-border);
+}
+.row:last-child{border-bottom:0}
+.row-main{flex:1 1 auto;min-width:0;max-width:100%}
+.row-name{
+  display:block;font-size:var(--text-base);line-height:1.35;font-weight:500;
+  color:var(--color-text);overflow-wrap:anywhere;
+}
+.sum{
+  display:block;margin-top:var(--space-1);
+  font-size:var(--text-sm);line-height:1.4;font-weight:400;
+  color:var(--color-text-muted);overflow-wrap:anywhere;
+}
+.sw{
+  flex:none;position:relative;
+  width:var(--switch-w);height:var(--switch-h);border-radius:var(--radius-full);
+  background:var(--color-border);
+}
+.sw::after{
+  content:"";position:absolute;top:var(--switch-pad);left:var(--switch-pad);
+  width:var(--switch-knob);height:var(--switch-knob);border-radius:var(--radius-full);
+  background:var(--color-text-muted);
+}
+.sw[aria-checked="true"]{background:var(--color-accent)}
+.sw[aria-checked="true"]::after{left:auto;right:var(--switch-pad);background:var(--color-on-accent)}
+
+/* ---------- frame 2: standard AndroidX AlertDialog, masked ---------- */
+.dialog-stage{
+  display:flex;justify-content:center;
+  padding:var(--space-6) var(--space-4);
+  background:var(--color-bg);
+}
+.dialog{
+  width:100%;max-width:var(--dialog-w);
+  background:var(--color-surface);color:var(--color-text);
+  border:1px solid var(--color-border);border-radius:var(--radius-lg);
+  padding:var(--space-5);
+}
+.dialog-title{
+  font-size:var(--text-lg);line-height:1.3;font-weight:600;color:var(--color-text);
+}
+.field{
+  display:flex;align-items:center;gap:var(--space-1);min-height:48px;
+  margin-top:var(--space-4);padding:var(--space-2) var(--space-3);
+  background:var(--color-surface-raised);
+  border:1px solid var(--color-accent);border-radius:var(--radius-sm);
+  color:var(--color-text);font-size:var(--text-base);line-height:1.5;
+  overflow:hidden;
+}
+.mask{letter-spacing:.08em;white-space:nowrap}
+.caret{display:inline-block;flex:none;width:2px;height:var(--space-5);background:var(--color-accent)}
+.dialog-actions{
+  display:flex;justify-content:flex-end;flex-wrap:wrap;gap:var(--space-2);
+  margin-top:var(--space-5);
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:48px;padding:0 var(--space-3);
+  font-size:var(--text-sm);line-height:1.4;font-weight:600;
+  color:var(--color-accent);border-radius:var(--radius-full);
+}
+
+/* ---------- fork and branch pair ---------- */
+.fork{
+  background:var(--color-surface);color:var(--color-text);
+  border:1px solid var(--color-border);border-radius:var(--radius-md);
+  padding:var(--space-4);
+}
+.fork-title{font-size:var(--text-base);line-height:1.4;font-weight:600;color:var(--color-text)}
+.fork-text{
+  margin-top:var(--space-2);font-size:var(--text-sm);line-height:1.5;
+  color:var(--color-text-muted);
+}
+.branch-pair{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--space-3);align-items:start;
+}
+@media (max-width:359px){
+  .branch-pair{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---------- reset rules (outside the user screen) ---------- */
+.rules{
+  background:var(--color-surface);color:var(--color-text);
+  border:1px solid var(--color-border);border-radius:var(--radius-md);
+  padding:var(--space-4);
+}
+.rules-title{font-size:var(--text-base);line-height:1.4;font-weight:600;color:var(--color-text)}
+.rules-list{margin-top:var(--space-3);display:flex;flex-direction:column;gap:var(--space-2)}
+.rules-list li{
+  position:relative;padding-left:var(--space-4);
+  font-size:var(--text-sm);line-height:1.5;color:var(--color-text-muted);
+  overflow-wrap:anywhere;
+}
+.rules-list li::before{
+  content:"—";position:absolute;left:0;color:var(--color-text-muted);
+}
+
+/* ---------- direction note ---------- */
+.note{
+  background:var(--color-bg);color:var(--color-text);
+  padding:var(--space-7) var(--space-5) var(--space-8);
+  border-top:1px solid var(--color-border);
+}
+.note-kicker{
+  font-size:var(--text-xs);line-height:1.4;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:600;color:var(--color-text-muted);
+}
+.note-title{
+  margin-top:var(--space-2);font-size:var(--text-md);line-height:1.3;font-weight:600;
+  color:var(--color-text);
+}
+.note-body{
+  margin-top:var(--space-3);font-size:var(--text-sm);line-height:1.55;
+  color:var(--color-text-muted);
+}
+</style>
+</head>
+<body>
+<div class="artboard">
+
+<header class="masthead" data-theme="light">
+  <p class="kicker">Вариация D · поток, а не список · 412 / 320</p>
+  <h1 class="masthead-title">Поток состояния токена</h1>
+  <p class="masthead-sub">Animelib → настройки источника. Пять ветвей словаря DESIGN.md v2 показаны как кадры одного AndroidX PreferenceScreen в порядке естественного возникновения. Кадры — демонстрационная конструкция вне пользовательского экрана; сам экран остаётся плоским списком без собственного визуального слоя.</p>
+  <p class="flow-map"><strong>Ветви словаря:</strong> Отсутствует → Нейтральное (переходное) → Доступ подтверждён → Отклонён / Транспортный блок</p>
+</header>
+
+<!-- ==================== LIGHT · весь поток ==================== -->
+<section class="theme" data-theme="light" aria-label="Светлая тема — весь поток состояния токена">
+  <div class="theme-head">
+    <p class="theme-kicker">Светлая тема · 6 кадров · 5 ветвей</p>
+    <h2 class="theme-title">Один экран в моменты естественного возникновения</h2>
+    <p class="theme-sub">Кадры 1–4 идут по порядку; 5a и 5b — две ветви одного следующего запроса. Тема мокапа не связана с состоянием: обе темы показывают все пять ветвей.</p>
+  </div>
+
+  <div class="flow">
+
+    <!-- Кадр 1 -->
+    <div class="step">
+      <div class="cap">
+        <p class="cap-title">Кадр 1 — ветвь «Отсутствует»</p>
+        <p class="cap-meta">Фрагмент экрана · 01 Доступ · 1 запись · pref_auth_token пуст</p>
+      </div>
+      <div class="screen">
+        <div class="appbar"><p class="appbar-title">Animelib</p></div>
+        <p class="cat">01 Доступ · 1 запись</p>
+        <div class="group">
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Токен доступа</p>
+              <p class="sum">Вставьте Bearer-токен аккаунта animelib.org для доступа к дорожкам Animelib</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="link">
+      <span class="link-mark" aria-hidden="true">↓</span>
+      <p class="link-text"><strong>Тап по записи «Токен доступа» → диалог.</strong> Стандартный AlertDialog AndroidX: поле с маской, значение не показывается и не озвучивается. Кнопки «проверить токен» нет — проверять нечем.</p>
+    </div>
+
+    <!-- Кадр 2 -->
+    <div class="step">
+      <div class="cap">
+        <p class="cap-title">Кадр 2 — ветвь «Отсутствует»: ввод токена</p>
+        <p class="cap-meta">Стандартный AlertDialog AndroidX · InputType.TYPE_TEXT_VARIATION_PASSWORD · поверх экрана настроек · значение скрыто маской · фрагмент 01 Доступ · 1 запись</p>
+      </div>
+      <div class="screen dialog-stage">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title-light">
+          <h3 class="dialog-title" id="dlg-title-light">Токен доступа</h3>
+          <div class="field" aria-label="Значение токена скрыто маской">
+            <span class="mask" aria-hidden="true">••••••••••••••••</span><span class="caret" aria-hidden="true"></span>
+          </div>
+          <div class="dialog-actions">
+            <span class="btn">Отмена</span>
+            <span class="btn btn-primary">ОК</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="link">
+      <span class="link-mark" aria-hidden="true">↓</span>
+      <p class="link-text"><strong>ОК → сохранение pref_auth_token.</strong> Прежний результат немедленно сбрасывается в нейтральную ветвь; достоверного результата ещё нет. Открытие настроек и запуск приложения проверкой не считаются.</p>
+    </div>
+
+    <!-- Кадр 3 -->
+    <div class="step">
+      <div class="cap">
+        <p class="cap-title">Кадр 3 — ветвь «Нейтральное (переходное)»</p>
+        <p class="cap-meta">Фрагмент экрана · 01 Доступ · 1 запись · токен сохранён, наблюдений ещё нет</p>
+      </div>
+      <div class="screen">
+        <div class="appbar"><p class="appbar-title">Animelib</p></div>
+        <p class="cat">01 Доступ · 1 запись</p>
+        <div class="group">
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Токен доступа</p>
+              <p class="sum">Токен сохранён. Доступ пока не подтверждён</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="link">
+      <span class="link-mark" aria-hidden="true">↓</span>
+      <p class="link-text"><strong>Первый реальный запрос после сохранения.</strong> /api/episodes/{id} вернул player=Animelib в players[] → в summary фиксируются локальные дата и время. Это подтверждение доступа на момент ответа, не позже.</p>
+    </div>
+
+    <!-- Кадр 4: полный экран -->
+    <div class="step">
+      <div class="cap">
+        <p class="cap-title">Кадр 4 — ветвь «Доступ подтверждён» · полный экран</p>
+        <p class="cap-meta">Первый эпизод после сохранения отдал player=Animelib. Полный экран · 7 записей · pref_use_max_quality = OFF (pref_quality виден) · тема мокапа не связана с состоянием</p>
+      </div>
+      <div class="screen">
+        <div class="appbar"><p class="appbar-title">Animelib</p></div>
+        <p class="cat">01 Доступ · 1 запись</p>
+        <div class="group">
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Токен доступа</p>
+              <p class="sum">21.12 10:41 — с этим токеном были доступны дорожки Animelib</p>
+            </div>
+          </div>
+        </div>
+        <p class="cat">02 Воспроизведение · 5 записей</p>
+        <div class="group">
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Сервер плеера</p>
+              <p class="sum">Основной</p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Использовать максимальное качество</p>
+              <p class="sum">Для каждой студии озвучки выбирается максимальное качество</p>
+            </div>
+            <span class="sw" role="switch" aria-checked="false" aria-label="Использовать максимальное качество"></span>
+          </div>
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Предпочитаемое качество</p>
+              <p class="sum">1080p, 720p</p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Дорожки Kodik</p>
+              <p class="sum">Некоторые видео доступны только в Kodik, но он может работать нестабильно</p>
+            </div>
+            <span class="sw" role="switch" aria-checked="true" aria-label="Дорожки Kodik"></span>
+          </div>
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Игнорировать субтитры</p>
+              <p class="sum">Исключает видео с субтитрами</p>
+            </div>
+            <span class="sw" role="switch" aria-checked="true" aria-label="Игнорировать субтитры"></span>
+          </div>
+        </div>
+        <p class="cat">03 Студии · 1 запись</p>
+        <div class="group">
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Предпочитаемые студии озвучки</p>
+              <p class="sum">AniDUB, SunnyDUB — через запятую</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fork">
+      <p class="fork-title">Развилка · следующий реальный запрос с тем же токеном</p>
+      <p class="fork-text">Один и тот же экран даёт две разные ветви в зависимости от ответа. 403 HTML заменяет показанный результат на «Транспортный блок», но не утверждает, что токен недействителен.</p>
+    </div>
+
+    <div class="branch-pair">
+      <!-- Кадр 5a -->
+      <div class="step">
+        <div class="cap">
+          <p class="cap-title">Кадр 5a — ветвь «Отклонён» (401 JSON)</p>
+          <p class="cap-meta">401 JSON · подтверждает отклонение, не устанавливая причины · фрагмент 01 Доступ · 1 запись</p>
+        </div>
+        <div class="screen">
+          <div class="appbar"><p class="appbar-title">Animelib</p></div>
+          <p class="cat">01 Доступ · 1 запись</p>
+          <div class="group">
+            <div class="row">
+              <div class="row-main">
+                <p class="row-name">Токен доступа</p>
+                <p class="sum">21.12 11:02 — Animelib отклонил токен. Обновите токен</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Кадр 5b -->
+      <div class="step">
+        <div class="cap">
+          <p class="cap-title">Кадр 5b — ветвь «Транспортный блок» (403 HTML)</p>
+          <p class="cap-meta">403 HTML (ddos-guard, 612 Б) · блокировка запроса, о действительности токена не утверждает ничего · никогда не «нет данных» · фрагмент 01 Доступ · 1 запись</p>
+        </div>
+        <div class="screen">
+          <div class="appbar"><p class="appbar-title">Animelib</p></div>
+          <p class="cat">01 Доступ · 1 запись</p>
+          <div class="group">
+            <div class="row">
+              <div class="row-main">
+                <p class="row-name">Токен доступа</p>
+                <p class="sum">21.12 11:04 — защита сайта заблокировала запрос к Animelib. Повторите позже</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rules">
+      <h3 class="rules-title">Правила перехода и сброса · обязательны для R5</h3>
+      <ul class="rules-list">
+        <li><strong>Сохранение или замена токена</strong> → прежний результат немедленно сбрасывается в нейтральное: «Токен сохранён. Доступ пока не подтверждён».</li>
+        <li><strong>Очистка pref_auth_token</strong> → ветвь «Отсутствует».</li>
+        <li><strong>Ответы для предыдущего токена игнорируются</strong> — даже если пришли после сохранения нового.</li>
+        <li><strong>Открытие настроек и запуск приложения — не проверка;</strong> без реального запроса эпизода состояние не меняется. Штатной проверки токена нет, срок 31 день отсчитывается от выдачи.</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ==================== DARK · весь поток ==================== -->
+<section class="theme" data-theme="dark" aria-label="Тёмная тема — весь поток состояния токена">
+  <div class="theme-head">
+    <p class="theme-kicker">Тёмная тема · 6 кадров · 5 ветвей</p>
+    <h2 class="theme-title">Один экран в моменты естественного возникновения</h2>
+    <p class="theme-sub">Кадры 1–4 идут по порядку; 5a и 5b — две ветви одного следующего запроса. Тема мокапа не связана с состоянием: обе темы показывают все пять ветвей.</p>
+  </div>
+
+  <div class="flow">
+
+    <!-- Кадр 1 -->
+    <div class="step">
+      <div class="cap">
+        <p class="cap-title">Кадр 1 — ветвь «Отсутствует»</p>
+        <p class="cap-meta">Фрагмент экрана · 01 Доступ · 1 запись · pref_auth_token пуст</p>
+      </div>
+      <div class="screen">
+        <div class="appbar"><p class="appbar-title">Animelib</p></div>
+        <p class="cat">01 Доступ · 1 запись</p>
+        <div class="group">
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Токен доступа</p>
+              <p class="sum">Вставьте Bearer-токен аккаунта animelib.org для доступа к дорожкам Animelib</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="link">
+      <span class="link-mark" aria-hidden="true">↓</span>
+      <p class="link-text"><strong>Тап по записи «Токен доступа» → диалог.</strong> Стандартный AlertDialog AndroidX: поле с маской, значение не показывается и не озвучивается. Кнопки «проверить токен» нет — проверять нечем.</p>
+    </div>
+
+    <!-- Кадр 2 -->
+    <div class="step">
+      <div class="cap">
+        <p class="cap-title">Кадр 2 — ветвь «Отсутствует»: ввод токена</p>
+        <p class="cap-meta">Стандартный AlertDialog AndroidX · InputType.TYPE_TEXT_VARIATION_PASSWORD · поверх экрана настроек · значение скрыто маской · фрагмент 01 Доступ · 1 запись</p>
+      </div>
+      <div class="screen dialog-stage">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title-dark">
+          <h3 class="dialog-title" id="dlg-title-dark">Токен доступа</h3>
+          <div class="field" aria-label="Значение токена скрыто маской">
+            <span class="mask" aria-hidden="true">••••••••••••••••</span><span class="caret" aria-hidden="true"></span>
+          </div>
+          <div class="dialog-actions">
+            <span class="btn">Отмена</span>
+            <span class="btn btn-primary">ОК</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="link">
+      <span class="link-mark" aria-hidden="true">↓</span>
+      <p class="link-text"><strong>ОК → сохранение pref_auth_token.</strong> Прежний результат немедленно сбрасывается в нейтральную ветвь; достоверного результата ещё нет. Открытие настроек и запуск приложения проверкой не считаются.</p>
+    </div>
+
+    <!-- Кадр 3 -->
+    <div class="step">
+      <div class="cap">
+        <p class="cap-title">Кадр 3 — ветвь «Нейтральное (переходное)»</p>
+        <p class="cap-meta">Фрагмент экрана · 01 Доступ · 1 запись · токен сохранён, наблюдений ещё нет</p>
+      </div>
+      <div class="screen">
+        <div class="appbar"><p class="appbar-title">Animelib</p></div>
+        <p class="cat">01 Доступ · 1 запись</p>
+        <div class="group">
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Токен доступа</p>
+              <p class="sum">Токен сохранён. Доступ пока не подтверждён</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="link">
+      <span class="link-mark" aria-hidden="true">↓</span>
+      <p class="link-text"><strong>Первый реальный запрос после сохранения.</strong> /api/episodes/{id} вернул player=Animelib в players[] → в summary фиксируются локальные дата и время. Это подтверждение доступа на момент ответа, не позже.</p>
+    </div>
+
+    <!-- Кадр 4: полный экран -->
+    <div class="step">
+      <div class="cap">
+        <p class="cap-title">Кадр 4 — ветвь «Доступ подтверждён» · полный экран</p>
+        <p class="cap-meta">Первый эпизод после сохранения отдал player=Animelib. Полный экран · 7 записей · pref_use_max_quality = OFF (pref_quality виден) · тема мокапа не связана с состоянием</p>
+      </div>
+      <div class="screen">
+        <div class="appbar"><p class="appbar-title">Animelib</p></div>
+        <p class="cat">01 Доступ · 1 запись</p>
+        <div class="group">
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Токен доступа</p>
+              <p class="sum">21.12 10:41 — с этим токеном были доступны дорожки Animelib</p>
+            </div>
+          </div>
+        </div>
+        <p class="cat">02 Воспроизведение · 5 записей</p>
+        <div class="group">
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Сервер плеера</p>
+              <p class="sum">Основной</p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Использовать максимальное качество</p>
+              <p class="sum">Для каждой студии озвучки выбирается максимальное качество</p>
+            </div>
+            <span class="sw" role="switch" aria-checked="false" aria-label="Использовать максимальное качество"></span>
+          </div>
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Предпочитаемое качество</p>
+              <p class="sum">1080p, 720p</p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Дорожки Kodik</p>
+              <p class="sum">Некоторые видео доступны только в Kodik, но он может работать нестабильно</p>
+            </div>
+            <span class="sw" role="switch" aria-checked="true" aria-label="Дорожки Kodik"></span>
+          </div>
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Игнорировать субтитры</p>
+              <p class="sum">Исключает видео с субтитрами</p>
+            </div>
+            <span class="sw" role="switch" aria-checked="true" aria-label="Игнорировать субтитры"></span>
+          </div>
+        </div>
+        <p class="cat">03 Студии · 1 запись</p>
+        <div class="group">
+          <div class="row">
+            <div class="row-main">
+              <p class="row-name">Предпочитаемые студии озвучки</p>
+              <p class="sum">AniDUB, SunnyDUB — через запятую</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fork">
+      <p class="fork-title">Развилка · следующий реальный запрос с тем же токеном</p>
+      <p class="fork-text">Один и тот же экран даёт две разные ветви в зависимости от ответа. 403 HTML заменяет показанный результат на «Транспортный блок», но не утверждает, что токен недействителен.</p>
+    </div>
+
+    <div class="branch-pair">
+      <!-- Кадр 5a -->
+      <div class="step">
+        <div class="cap">
+          <p class="cap-title">Кадр 5a — ветвь «Отклонён» (401 JSON)</p>
+          <p class="cap-meta">401 JSON · подтверждает отклонение, не устанавливая причины · фрагмент 01 Доступ · 1 запись</p>
+        </div>
+        <div class="screen">
+          <div class="appbar"><p class="appbar-title">Animelib</p></div>
+          <p class="cat">01 Доступ · 1 запись</p>
+          <div class="group">
+            <div class="row">
+              <div class="row-main">
+                <p class="row-name">Токен доступа</p>
+                <p class="sum">21.12 11:02 — Animelib отклонил токен. Обновите токен</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Кадр 5b -->
+      <div class="step">
+        <div class="cap">
+          <p class="cap-title">Кадр 5b — ветвь «Транспортный блок» (403 HTML)</p>
+          <p class="cap-meta">403 HTML (ddos-guard, 612 Б) · блокировка запроса, о действительности токена не утверждает ничего · никогда не «нет данных» · фрагмент 01 Доступ · 1 запись</p>
+        </div>
+        <div class="screen">
+          <div class="appbar"><p class="appbar-title">Animelib</p></div>
+          <p class="cat">01 Доступ · 1 запись</p>
+          <div class="group">
+            <div class="row">
+              <div class="row-main">
+                <p class="row-name">Токен доступа</p>
+                <p class="sum">21.12 11:04 — защита сайта заблокировала запрос к Animelib. Повторите позже</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rules">
+      <h3 class="rules-title">Правила перехода и сброса · обязательны для R5</h3>
+      <ul class="rules-list">
+        <li><strong>Сохранение или замена токена</strong> → прежний результат немедленно сбрасывается в нейтральное: «Токен сохранён. Доступ пока не подтверждён».</li>
+        <li><strong>Очистка pref_auth_token</strong> → ветвь «Отсутствует».</li>
+        <li><strong>Ответы для предыдущего токена игнорируются</strong> — даже если пришли после сохранения нового.</li>
+        <li><strong>Открытие настроек и запуск приложения — не проверка;</strong> без реального запроса эпизода состояние не меняется. Штатной проверки токена нет, срок 31 день отсчитывается от выдачи.</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ==================== ЗАМЫСЕЛ НАПРАВЛЕНИЯ ==================== -->
+<footer class="note" data-theme="light">
+  <p class="note-kicker">Замысел направления · D «поток, а не список»</p>
+  <h2 class="note-title">Почему поток, а не статичный реестр</h2>
+  <p class="note-body">Поток, а не список: пять ветвей показаны как кадры одного экрана в те моменты, когда они возникают естественно — до ввода токена, в стандартном диалоге с маской, сразу после сохранения, после первого player=Animelib в players[] и после 401 JSON или 403 HTML.</p>
+  <p class="note-body"><strong>Напряжение с конституцией:</strong> кадры и переходы — демонстрационная конструкция вне пользовательского экрана. Статический реестр перечисляет ветви, но скрывает главное для R5: сброс в нейтральное при сохранении или замене токена, возврат в «Отсутствует» при очистке и игнорирование ответов старого токена. Поэтому реестр развёрнут в поток.</p>
+  <p class="note-body">Ценность для кода: R5 обязано воспроизводить именно эти переходы, а не только пять строк словаря. В каждом кадре сам экран остаётся плоским AndroidX PreferenceScreen — без собственных цветов, бейджей, анимаций и кнопки «проверить токен».</p>
+  <p class="note-body">Состояние не кодируется цветом: все ветви используют один summary-стиль, дата и время локальные. Тема мокапа не связана с состоянием — светлая и тёмная секции показывают одну и ту же последовательность.</p>
+  <p class="note-body">Кадр 4 — полный экран канона: 7 записей при pref_use_max_quality = OFF (pref_quality виден), 3 свитча, сервер, студии. Остальные кадры — фрагмент «01 Доступ · 1 запись», чтобы переходы читались как поток.</p>
+</footer>
+
+</div>
+</body>
+</html>

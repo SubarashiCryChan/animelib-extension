@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-width" content="412">
+<meta name="artboard-height" content="2800">
+<title>Animelib settings — Вариация B · refined: состояние в строке summary</title>
+<style>
+:root{
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-md: 18px; --text-lg: 24px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-7: 28px; --space-8: 32px; --space-9: 36px;
+  --radius-full: 999px;
+  --artboard-w: 412px; --stroke: 1px;
+  --measure: 38ch; --measure-lede: 36ch; --measure-note: 40ch;
+  --switch-w: 38px; --switch-h: 22px; --switch-knob: 15px; --switch-pad: 2px; --switch-stroke: 1.5px;
+  --color-accent: #24634d; --color-bg: #faf9f6; --color-border: #dedfd8;
+  --color-on-accent: #ffffff;
+  --color-surface: #ffffff;
+  --color-text: #202420; --color-text-muted: #5b625b;
+}
+[data-theme="dark"]{
+  --color-accent: #a5d8bb; --color-bg: #171c19; --color-border: #3c4940;
+  --color-on-accent: #17281f;
+  --color-surface: #222a25;
+  --color-text: #f2f3ed; --color-text-muted: #b1bdb3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  width:100%; max-width:var(--artboard-w); margin:0 auto;
+  font-family:var(--font-body);
+  background:var(--color-bg);
+  color:var(--color-text);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+p,h1,h2,ul,li{margin:0;padding:0}
+ul{list-style:none}
+
+/* ---------- board masthead ---------- */
+.masthead{
+  background:var(--color-bg); color:var(--color-text);
+  padding:var(--space-7) var(--space-5) var(--space-6);
+  border-bottom:var(--stroke) solid var(--color-border);
+}
+.kicker{
+  font-size:var(--text-xs); letter-spacing:.16em; text-transform:uppercase;
+  color:var(--color-text-muted); font-weight:500;
+}
+.masthead-title{
+  margin-top:var(--space-2);
+  font-size:var(--text-lg); line-height:1.15; font-weight:600; letter-spacing:-.02em;
+}
+.masthead-sub{
+  margin-top:var(--space-2);
+  font-size:var(--text-xs); line-height:1.5; color:var(--color-text-muted);
+  max-width:var(--measure);
+}
+
+/* ---------- theme section frame ---------- */
+.theme{background:var(--color-bg); color:var(--color-text)}
+.theme-strip{
+  padding:var(--space-4) var(--space-5) var(--space-3);
+  border-bottom:var(--stroke) solid var(--color-border);
+}
+.strip-row{
+  display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-3);
+  font-size:var(--text-xs); letter-spacing:.12em; text-transform:uppercase;
+  color:var(--color-text-muted); font-weight:500;
+}
+.strip-row .idx{flex:none; font-variant-numeric:tabular-nums}
+.strip-meta{
+  margin-top:var(--space-1);
+  font-size:var(--text-xs); line-height:1.45; color:var(--color-text-muted);
+}
+
+/* ---------- screen ---------- */
+.screen{background:var(--color-bg)}
+.appbar{padding:var(--space-5) var(--space-5) var(--space-4)}
+.appbar-kicker{
+  font-size:var(--text-xs); letter-spacing:.14em; text-transform:uppercase;
+  color:var(--color-text-muted); font-weight:500;
+}
+.appbar-title{
+  margin-top:var(--space-1);
+  font-size:var(--text-lg); line-height:1.2; font-weight:600; letter-spacing:-.02em;
+}
+
+.cat{
+  display:flex; align-items:baseline; gap:var(--space-3);
+  padding:var(--space-6) var(--space-5) var(--space-3);
+}
+.cat-n{
+  flex:none;
+  font-size:var(--text-xs); letter-spacing:.12em; color:var(--color-text-muted);
+  font-weight:500; font-variant-numeric:tabular-nums;
+}
+.cat h2{font-size:var(--text-md); line-height:1.3; font-weight:600; letter-spacing:-.01em; min-width:0}
+.cat-count{
+  margin-left:auto; flex:none;
+  font-size:var(--text-xs); letter-spacing:.02em;
+  color:var(--color-text-muted); font-weight:400;
+}
+
+.group{
+  background:var(--color-surface);
+  border-top:var(--stroke) solid var(--color-border);
+  border-bottom:var(--stroke) solid var(--color-border);
+}
+/* direct hierarchy: name 16 first, summary 14 muted second */
+.row{
+  display:flex; align-items:center; justify-content:space-between; gap:var(--space-4);
+  min-height:calc(var(--space-9) * 2); max-width:100%;
+  padding:var(--space-3) var(--space-5);
+}
+.row + .row{border-top:var(--stroke) solid var(--color-border)}
+.row-main{flex:1 1 auto; min-width:0; max-width:100%}
+.row-name{
+  font-size:var(--text-base); line-height:1.35; font-weight:500;
+  color:var(--color-text); overflow-wrap:break-word;
+}
+.sum{
+  margin-top:var(--space-1);
+  font-size:var(--text-sm); line-height:1.4; font-weight:400;
+  color:var(--color-text-muted); overflow-wrap:break-word;
+}
+
+.sw{
+  flex:none; position:relative;
+  width:var(--switch-w); height:var(--switch-h); border-radius:var(--radius-full);
+  border:var(--switch-stroke) solid var(--color-border); background:transparent;
+}
+.sw::after{
+  content:""; position:absolute; top:var(--switch-pad); left:var(--switch-pad);
+  width:var(--switch-knob); height:var(--switch-knob); border-radius:var(--radius-full);
+  background:var(--color-text-muted);
+}
+.sw[aria-checked="true"]{
+  background:var(--color-accent); border-color:var(--color-accent);
+}
+.sw[aria-checked="true"]::after{left:auto; right:var(--switch-pad); background:var(--color-on-accent)}
+
+/* ---------- state registry ---------- */
+.sheet{
+  background:var(--color-surface);
+  border-top:var(--stroke) solid var(--color-border);
+  border-bottom:var(--stroke) solid var(--color-border);
+}
+.sheet li{padding:var(--space-4) var(--space-5) var(--space-5)}
+.sheet li + li{border-top:var(--stroke) solid var(--color-border)}
+.frame-label{
+  margin-bottom:var(--space-2);
+  font-size:var(--text-xs); line-height:1.4; font-weight:600;
+  color:var(--color-text-muted);
+}
+
+/* ---------- direction note ---------- */
+.note{background:var(--color-bg); padding:var(--space-7) var(--space-5) var(--space-8)}
+.note-kicker{
+  font-size:var(--text-xs); letter-spacing:.14em; text-transform:uppercase;
+  color:var(--color-text-muted); font-weight:500;
+}
+.note p + p{margin-top:var(--space-3)}
+.note-lede{
+  margin-top:var(--space-3);
+  font-size:var(--text-base); line-height:1.45; font-weight:500; color:var(--color-text);
+  max-width:var(--measure-lede);
+}
+.note-body{
+  font-size:var(--text-xs); line-height:1.55; color:var(--color-text-muted); max-width:var(--measure-note);
+}
+.note-rule{
+  height:var(--stroke); background:var(--color-border); margin:var(--space-5) 0;
+}
+</style>
+</head>
+<body>
+
+<header class="masthead" data-theme="light">
+  <p class="kicker">Вариация B · refined · mobile 412</p>
+  <h1 class="masthead-title">Состояние в строке</h1>
+  <p class="masthead-sub">Animelib → настройки источника. Платформенная иерархия (имя 16 px, summary 14 px) плюс принятые находки B.</p>
+</header>
+
+<!-- ============ LIGHT · Рама A ============ -->
+<section class="theme" data-theme="light" aria-label="Рама A — светлая тема">
+  <div class="theme-strip">
+    <div class="strip-row"><span>Рама A — состояние: Отсутствует</span><span class="idx">01</span></div>
+    <p class="strip-meta">Светлая тема · max-quality OFF · 7 записей (pref_quality виден)</p>
+  </div>
+
+  <div class="screen">
+    <div class="appbar">
+      <p class="appbar-kicker">Настройки источника</p>
+      <h1 class="appbar-title">Animelib</h1>
+    </div>
+
+    <div class="cat"><span class="cat-n">01</span><h2>Доступ</h2><span class="cat-count">1 запись</span></div>
+    <ul class="group">
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Токен доступа</p>
+          <p class="sum">Вставьте Bearer-токен аккаунта animelib.org — без него доступны только дорожки Kodik</p>
+        </div>
+      </li>
+    </ul>
+
+    <div class="cat"><span class="cat-n">02</span><h2>Воспроизведение</h2><span class="cat-count">5 записей</span></div>
+    <ul class="group">
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Сервер плеера</p>
+          <p class="sum">Основной</p>
+        </div>
+      </li>
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Использовать максимальное качество</p>
+          <p class="sum">Выключено — качество выбирается вручную</p>
+        </div>
+        <span class="sw" role="switch" aria-checked="false" aria-label="Использовать максимальное качество"></span>
+      </li>
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Качество</p>
+          <p class="sum">1080p</p>
+        </div>
+      </li>
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Дорожки Kodik</p>
+          <p class="sum">Включено — некоторые видео доступны только в Kodik</p>
+        </div>
+        <span class="sw" role="switch" aria-checked="true" aria-label="Дорожки Kodik"></span>
+      </li>
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Игнорировать субтитры</p>
+          <p class="sum">Выключено — видео с субтитрами показываются</p>
+        </div>
+        <span class="sw" role="switch" aria-checked="false" aria-label="Игнорировать субтитры"></span>
+      </li>
+    </ul>
+
+    <div class="cat"><span class="cat-n">03</span><h2>Студии</h2><span class="cat-count">1 запись</span></div>
+    <ul class="group">
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Предпочитаемые студии озвучки</p>
+          <p class="sum">AniDUB, SunnyDUB — через запятую</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ DARK · Рама B ============ -->
+<section class="theme" data-theme="dark" aria-label="Рама B — тёмная тема">
+  <div class="theme-strip">
+    <div class="strip-row"><span>Рама B — состояние: Транспортный блок</span><span class="idx">02</span></div>
+    <p class="strip-meta">Тёмная тема · max-quality ON · 6 записей (pref_quality скрыт)</p>
+  </div>
+
+  <div class="screen">
+    <div class="appbar">
+      <p class="appbar-kicker">Настройки источника</p>
+      <h1 class="appbar-title">Animelib</h1>
+    </div>
+
+    <div class="cat"><span class="cat-n">01</span><h2>Доступ</h2><span class="cat-count">1 запись</span></div>
+    <ul class="group">
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Токен доступа</p>
+          <p class="sum">Временно недоступно (защита сайта). Повторите позже</p>
+        </div>
+      </li>
+    </ul>
+
+    <div class="cat"><span class="cat-n">02</span><h2>Воспроизведение</h2><span class="cat-count">4 записи</span></div>
+    <ul class="group">
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Сервер плеера</p>
+          <p class="sum">Резервный 1</p>
+        </div>
+      </li>
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Использовать максимальное качество</p>
+          <p class="sum">Включено — для каждой студии озвучки выбирается максимальное качество</p>
+        </div>
+        <span class="sw" role="switch" aria-checked="true" aria-label="Использовать максимальное качество"></span>
+      </li>
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Дорожки Kodik</p>
+          <p class="sum">Включено — некоторые видео доступны только в Kodik</p>
+        </div>
+        <span class="sw" role="switch" aria-checked="true" aria-label="Дорожки Kodik"></span>
+      </li>
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Игнорировать субтитры</p>
+          <p class="sum">Выключено — видео с субтитрами показываются</p>
+        </div>
+        <span class="sw" role="switch" aria-checked="false" aria-label="Игнорировать субтитры"></span>
+      </li>
+    </ul>
+
+    <div class="cat"><span class="cat-n">03</span><h2>Студии</h2><span class="cat-count">1 запись</span></div>
+    <ul class="group">
+      <li class="row">
+        <div class="row-main">
+          <p class="row-name">Предпочитаемые студии озвучки</p>
+          <p class="sum">AniDUB, SunnyDUB — через запятую</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ STATE REGISTRY ============ -->
+<section class="theme" data-theme="light" aria-label="Реестр состояний">
+  <div class="theme-strip">
+    <div class="strip-row"><span>Реестр состояний · рамы 1–4</span><span class="idx">03</span></div>
+    <p class="strip-meta">Каждая рама = одно состояние; фразы дословно из DESIGN.md §Interaction Grammar. Носитель — только текст summary.</p>
+  </div>
+
+  <ul class="sheet">
+    <li>
+      <p class="frame-label">Рама 1 — состояние: Отсутствует</p>
+      <p class="row-name">Токен доступа</p>
+      <p class="sum">Вставьте Bearer-токен аккаунта animelib.org — без него доступны только дорожки Kodik</p>
+    </li>
+    <li>
+      <p class="frame-label">Рама 2 — состояние: Валиден</p>
+      <p class="row-name">Токен доступа</p>
+      <p class="sum">Токен активен</p>
+    </li>
+    <li>
+      <p class="frame-label">Рама 3 — состояние: Истёк / отклонён</p>
+      <p class="row-name">Токен доступа</p>
+      <p class="sum">Токен не принят (срок ~31 день). Обновите значение</p>
+    </li>
+    <li>
+      <p class="frame-label">Рама 4 — состояние: Транспортный блок</p>
+      <p class="row-name">Токен доступа</p>
+      <p class="sum">Временно недоступно (защита сайта). Повторите позже</p>
+    </li>
+  </ul>
+</section>
+
+<!-- ============ DIRECTION NOTE ============ -->
+<footer class="note" data-theme="light">
+  <p class="note-kicker">Замысел направления · refined B</p>
+  <p class="note-lede">Отклонённый канон: вердикт над именем записи снят как собственный display-слой. Иерархия прямая — имя записи 16 px первым, summary-состояние 14 px muted вторым.</p>
+  <div class="note-rule"></div>
+  <p class="note-body">Принятые находки B, идущие в DESIGN.md v2: masthead источника; заголовки категорий роль title с порядковым номером и счётчиком записей; явный реестр состояний отдельной секцией с подписью «Рама N — состояние: …».</p>
+  <p class="note-body">Состояние токена — дословная фраза словаря целиком в одной summary-строке, без разрыва на «вердикт и причину». Свитчи нейтральны, цвет и иконки состояние не кодируют; строки тянутся на 320 px (flex, min-width:0, свитч flex:none).</p>
+  <p class="note-body">Напряжение снято: экран снова платформенный список; характер B остаётся в оглавлении категорий и реестре, а не в типографике вердикта.</p>
+</footer>
+
+</body>
+</html>

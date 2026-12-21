@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-width" content="412">
+<meta name="artboard-height" content="8130">
+<title>Animelib · настройки источника — вариация E «Диагностика как четвёртая категория»</title>
+<style>
+:root{
+  --font-body:system-ui,sans-serif;
+  --text-md:18px;--text-base:16px;--text-sm:14px;--text-xs:12px;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;
+  --radius-full:999px;--radius-md:12px;--radius-sm:6px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font-body);background:#e9e8e3;color:#202420;padding:var(--space-6) var(--space-3)}
+.page{width:100%;max-width:412px;margin:0 auto}
+.pagehead{margin-bottom:var(--space-6);color:#202420}
+.pagehead h1{font-size:var(--text-md);font-weight:600;line-height:1.3}
+.pagehead p{font-size:var(--text-sm);line-height:1.45;color:#4a514a;margin-top:var(--space-2)}
+.frame{background:var(--color-bg);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-3);margin-bottom:var(--space-6)}
+.frame[data-theme="light"]{
+  --color-bg:#faf9f6;--color-surface:#ffffff;--color-surface-raised:#f2f1ec;
+  --color-text:#202420;--color-text-muted:#5b625b;--color-border:#dedfd8;
+  --color-accent:#24634d;--color-on-accent:#ffffff;
+  --color-success:#237345;--color-warning:#805c12;--color-danger:#b03535;
+}
+.frame[data-theme="dark"]{
+  --color-bg:#171c19;--color-surface:#222a25;--color-surface-raised:#2d3831;
+  --color-text:#f2f3ed;--color-text-muted:#b1bdb3;--color-border:#3c4940;
+  --color-accent:#a5d8bb;--color-on-accent:#17281f;
+  --color-success:#86d6a1;--color-warning:#edc878;--color-danger:#f29b9b;
+}
+.caption{font-size:var(--text-sm);line-height:1.45;color:var(--color-text-muted);padding:var(--space-1) var(--space-1) var(--space-3)}
+.caption strong{color:var(--color-text);font-weight:600}
+.board{border:1px solid var(--color-border);border-radius:var(--radius-md);overflow:hidden;background:var(--color-bg)}
+.bar{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-border);background:var(--color-surface)}
+.bar h2{font-size:var(--text-md);font-weight:600;line-height:1.3}
+.bar p{font-size:var(--text-sm);color:var(--color-text-muted);margin-top:var(--space-1);line-height:1.4}
+.cat{padding:var(--space-4) var(--space-4) var(--space-1);font-size:var(--text-base);font-weight:600;color:var(--color-text-muted);line-height:1.35}
+.row{display:flex;align-items:center;gap:var(--space-4);min-height:56px;max-width:100%;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-border);background:var(--color-bg)}
+.main{flex:1 1 auto;min-width:0;max-width:100%}
+.name{display:block;font-size:var(--text-base);font-weight:500;line-height:1.35;color:var(--color-text);overflow-wrap:anywhere}
+.sum{display:block;margin-top:var(--space-1);font-size:var(--text-sm);line-height:1.4;color:var(--color-text-muted);overflow-wrap:anywhere}
+.sw{flex:none;width:40px;height:22px;border-radius:var(--radius-full);background:var(--color-surface-raised);border:2px solid var(--color-text-muted);position:relative}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--color-text-muted)}
+.sw.on{background:var(--color-accent);border-color:var(--color-accent)}
+.sw.on::after{left:18px;background:var(--color-on-accent)}
+.reg{padding:var(--space-4);display:grid;gap:var(--space-4);background:var(--color-bg)}
+.reg h3{font-size:var(--text-base);font-weight:600;color:var(--color-text);line-height:1.35;padding-top:var(--space-2)}
+.case-label{font-size:var(--text-sm);font-weight:600;color:var(--color-text-muted);line-height:1.4;margin-bottom:var(--space-2)}
+.case{border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface);overflow:hidden}
+.case .row{background:var(--color-surface);padding:var(--space-3);min-height:48px}
+.case .row:last-child{border-bottom:none}
+.case-note{font-size:var(--text-sm);line-height:1.45;color:var(--color-text-muted);margin-top:var(--space-2)}
+.note h2{font-size:var(--text-md);font-weight:600;line-height:1.3;margin-bottom:var(--space-3)}
+.note p{font-size:var(--text-sm);line-height:1.5;color:var(--color-text-muted);margin-top:var(--space-2)}
+.note strong{color:var(--color-text);font-weight:600}
+</style></head><body>
+<div class="page">
+<header class="pagehead">
+<h1>Animelib · настройки источника — вариация E «Диагностика»</h1>
+<p>Пользовательский экран — только рамы 1–2. Реестр внизу — демонстрация словаря вне экрана и вне порядка обхода. Тема мокапа не связана с состоянием: обе рамы показывают одну ветвь «Доступ подтверждён».</p>
+</header>
+
+<div class="frame" data-theme="light">
+<div class="caption"><strong>Рама 1 — состояние: Доступ подтверждён.</strong> Светлая тема. pref_use_max_quality = OFF → 7 записей настроек (01: 1, 02: 5, 03: 1) + 4 строки диагностики (04) = 11 строк. Дата и время локальные.</div>
+<div class="board">
+<div class="bar"><h2>Animelib · ru</h2><p>Настройки источника. Имя записи 16px первым, summary 14px вторым; иконок и цветовых кодов состояния нет.</p></div>
+<div class="cat">01 Доступ · 1 запись</div>
+<div class="row"><div class="main"><span class="name">Токен доступа</span><span class="sum">21.12 10:41 — с этим токеном были доступны дорожки Animelib</span></div></div>
+<div class="cat">02 Воспроизведение · 5 записей</div>
+<div class="row"><div class="main"><span class="name">Сервер плеера</span><span class="sum">Основной</span></div></div>
+<div class="row"><div class="main"><span class="name">Использовать максимальное качество</span><span class="sum">Для каждой студии озвучки выбирается максимальное качество</span></div><div class="sw" role="img" aria-label="Выключено"></div></div>
+<div class="row"><div class="main"><span class="name">Предпочитаемое качество</span><span class="sum">1080p, 720p</span></div></div>
+<div class="row"><div class="main"><span class="name">Дорожки Kodik</span><span class="sum">Некоторые видео доступны только в Kodik, но он может работать нестабильно</span></div><div class="sw on" role="img" aria-label="Включено"></div></div>
+<div class="row"><div class="main"><span class="name">Игнорировать субтитры</span><span class="sum">Исключает видео с субтитрами</span></div><div class="sw on" role="img" aria-label="Включено"></div></div>
+<div class="cat">03 Студии · 1 запись</div>
+<div class="row"><div class="main"><span class="name">Предпочитаемые студии озвучки</span><span class="sum">AniDUB, SunnyDUB — через запятую</span></div></div>
+<div class="cat">04 Диагностика · 4 записи</div>
+<div class="row"><div class="main"><span class="name">Последний запрос эпизода</span><span class="sum">21.12 10:41 — запрос эпизода вернул 200, JSON</span></div></div>
+<div class="row"><div class="main"><span class="name">Дорожки в последнем ответе</span><span class="sum">21.12 10:41 — в ответе 3 дорожки Animelib и 2 дорожки Kodik</span></div></div>
+<div class="row"><div class="main"><span class="name">Сервер плеера в последнем запросе</span><span class="sum">21.12 10:41 — video1.cdnlibs.org, фолбэк: /api/constants не дал списка серверов</span></div></div>
+<div class="row"><div class="main"><span class="name">Срок токена</span><span class="sum">21.12 10:41 — доступ подтверждён впервые; срок не более 31 суток с выдачи, истекает не позднее 21.01.2027</span></div></div>
+</div>
+</div>
+
+<div class="frame" data-theme="dark">
+<div class="caption"><strong>Рама 2 — состояние: Доступ подтверждён (та же ветвь, что в раме 1).</strong> Тёмная тема. pref_use_max_quality = ON → 6 записей настроек (01: 1, 02: 4, 03: 1; pref_quality скрыт) + 4 строки диагностики (04) = 10 строк.</div>
+<div class="board">
+<div class="bar"><h2>Animelib · ru</h2><p>Настройки источника. Тёмная тема не означает другого состояния токена.</p></div>
+<div class="cat">01 Доступ · 1 запись</div>
+<div class="row"><div class="main"><span class="name">Токен доступа</span><span class="sum">21.12 10:41 — с этим токеном были доступны дорожки Animelib</span></div></div>
+<div class="cat">02 Воспроизведение · 4 записи</div>
+<div class="row"><div class="main"><span class="name">Сервер плеера</span><span class="sum">Основной</span></div></div>
+<div class="row"><div class="main"><span class="name">Использовать максимальное качество</span><span class="sum">Для каждой студии озвучки выбирается максимальное качество</span></div><div class="sw on" role="img" aria-label="Включено"></div></div>
+<div class="row"><div class="main"><span class="name">Дорожки Kodik</span><span class="sum">Некоторые видео доступны только в Kodik, но он может работать нестабильно</span></div><div class="sw on" role="img" aria-label="Включено"></div></div>
+<div class="row"><div class="main"><span class="name">Игнорировать субтитры</span><span class="sum">Исключает видео с субтитрами</span></div><div class="sw on" role="img" aria-label="Включено"></div></div>
+<div class="cat">03 Студии · 1 запись</div>
+<div class="row"><div class="main"><span class="name">Предпочитаемые студии озвучки</span><span class="sum">Студии не выбраны. Показываются все студии</span></div></div>
+<div class="cat">04 Диагностика · 4 записи</div>
+<div class="row"><div class="main"><span class="name">Последний запрос эпизода</span><span class="sum">21.12 10:41 — запрос эпизода вернул 200, JSON</span></div></div>
+<div class="row"><div class="main"><span class="name">Дорожки в последнем ответе</span><span class="sum">21.12 10:41 — в ответе 3 дорожки Animelib и 2 дорожки Kodik</span></div></div>
+<div class="row"><div class="main"><span class="name">Сервер плеера в последнем запросе</span><span class="sum">21.12 10:41 — video1.cdnlibs.org, фолбэк: /api/constants не дал списка серверов</span></div></div>
+<div class="row"><div class="main"><span class="name">Срок токена</span><span class="sum">21.12 10:41 — доступ подтверждён впервые; срок не более 31 суток с выдачи, истекает не позднее 21.01.2027</span></div></div>
+</div>
+</div>
+
+<div class="frame" data-theme="light">
+<div class="caption"><strong>Реестр состояний и наблюдений (демонстрация, вне пользовательского экрана и вне порядка обхода).</strong> Каждая карточка — одна ветвь словаря DESIGN.md v2 §Interaction Grammar или один пассивно наблюдаемый исход. Носитель — только текст summary; без цвета, иконок и связи с темой.</div>
+<div class="board">
+<div class="bar"><h2>Реестр словаря · вариация E</h2><p>Подпись каждой карточки обязательна: «Рама … — состояние / наблюдение: …».</p></div>
+<div class="reg">
+<h3>A · Пять ветвей состояния токена (дословно §Interaction Grammar)</h3>
+<div><div class="case-label">Рама A1 — состояние: Отсутствует</div><div class="case"><div class="row"><div class="main"><span class="name">Токен доступа</span><span class="sum">Вставьте Bearer-токен аккаунта animelib.org для доступа к дорожкам Animelib</span></div></div></div></div>
+<div><div class="case-label">Рама A2 — состояние: Нейтральное (переходное)</div><div class="case"><div class="row"><div class="main"><span class="name">Токен доступа</span><span class="sum">Токен сохранён. Доступ пока не подтверждён</span></div></div></div></div>
+<div><div class="case-label">Рама A3 — состояние: Доступ подтверждён</div><div class="case"><div class="row"><div class="main"><span class="name">Токен доступа</span><span class="sum">21.12 10:41 — с этим токеном были доступны дорожки Animelib</span></div></div></div></div>
+<div><div class="case-label">Рама A4 — состояние: Отклонён</div><div class="case"><div class="row"><div class="main"><span class="name">Токен доступа</span><span class="sum">21.12 11:02 — Animelib отклонил токен. Обновите токен</span></div></div></div></div>
+<div><div class="case-label">Рама A5 — состояние: Транспортный блок</div><div class="case"><div class="row"><div class="main"><span class="name">Токен доступа</span><span class="sum">21.12 09:58 — защита сайта заблокировала запрос к Animelib. Повторите позже</span></div></div></div></div>
+
+<h3>B · Строки «04 Диагностика»: пассивно наблюдаемые исходы</h3>
+<div><div class="case-label">Рама B1 — наблюдение: запросов эпизода ещё не было (токен сохранён, ветвь «Нейтральное»)</div><div class="case">
+<div class="row"><div class="main"><span class="name">Последний запрос эпизода</span><span class="sum">Запрос эпизода ещё не выполнялся</span></div></div>
+<div class="row"><div class="main"><span class="name">Дорожки в последнем ответе</span><span class="sum">Запросов эпизода ещё не было — дорожки не наблюдались</span></div></div>
+<div class="row"><div class="main"><span class="name">Сервер плеера в последнем запросе</span><span class="sum">Сервер плеера ещё не выбирался: запросов видео не было</span></div></div>
+<div class="row"><div class="main"><span class="name">Срок токена</span><span class="sum">Доступ ещё не подтверждался — срок токена не определяется</span></div></div>
+</div></div>
+
+<div><div class="case-label">Рама B2 — наблюдение: 200 JSON, 21.12 10:41 (ветвь «Доступ подтверждён»; полный набор — как в рамах 1–2)</div><div class="case">
+<div class="row"><div class="main"><span class="name">Последний запрос эпизода</span><span class="sum">21.12 10:41 — запрос эпизода вернул 200, JSON</span></div></div>
+<div class="row"><div class="main"><span class="name">Дорожки в последнем ответе</span><span class="sum">21.12 10:41 — в ответе 3 дорожки Animelib и 2 дорожки Kodik</span></div></div>
+<div class="row"><div class="main"><span class="name">Сервер плеера в последнем запросе</span><span class="sum">21.12 10:41 — video1.cdnlibs.org, фолбэк: /api/constants не дал списка серверов</span></div></div>
+<div class="row"><div class="main"><span class="name">Срок токена</span><span class="sum">21.12 10:41 — доступ подтверждён впервые; срок не более 31 суток с выдачи, истекает не позднее 21.01.2027</span></div></div>
+</div></div>
+
+<div><div class="case-label">Рама B3 — наблюдение: 401 JSON, 21.12 11:02 (ветвь «Отклонён»)</div><div class="case">
+<div class="row"><div class="main"><span class="name">Последний запрос эпизода</span><span class="sum">21.12 11:02 — запрос эпизода вернул 401, JSON</span></div></div>
+<div class="row"><div class="main"><span class="name">Дорожки в последнем ответе</span><span class="sum">21.12 11:02 — ответ 401, состав дорожек не наблюдался</span></div></div>
+<div class="row"><div class="main"><span class="name">Сервер плеера в последнем запросе</span><span class="sum">Сервер плеера не выбирался: запрос эпизода отклонён</span></div></div>
+<div class="row"><div class="main"><span class="name">Срок токена</span><span class="sum">21.12 11:02 — срок не проверяется: токен отклонён</span></div></div>
+</div></div>
+
+<div><div class="case-label">Рама B4 — наблюдение: 403 HTML, 21.12 09:58 (ветвь «Транспортный блок»; слова «нет данных» отсутствуют)</div><div class="case">
+<div class="row"><div class="main"><span class="name">Последний запрос эпизода</span><span class="sum">21.12 09:58 — запрос эпизода вернул 403, HTML</span></div></div>
+<div class="row"><div class="main"><span class="name">Дорожки в последнем ответе</span><span class="sum">21.12 09:58 — защита сайта заблокировала запрос, дорожки не прочитаны</span></div></div>
+<div class="row"><div class="main"><span class="name">Сервер плеера в последнем запросе</span><span class="sum">Сервер плеера не выбирался: запрос эпизода заблокирован</span></div></div>
+<div class="row"><div class="main"><span class="name">Срок токена</span><span class="sum">Доступ ещё не подтверждался — срок токена не определяется</span></div></div>
+</div></div>
+
+<div><div class="case-label">Рама B5 — наблюдение: 404 JSON, 21.12 10:12 (не доказывает отклонение: токен остаётся в ветви «Нейтральное»)</div><div class="case">
+<div class="row"><div class="main"><span class="name">Последний запрос эпизода</span><span class="sum">21.12 10:12 — запрос эпизода вернул 404, JSON</span></div></div>
+<div class="row"><div class="main"><span class="name">Дорожки в последнем ответе</span><span class="sum">21.12 10:12 — ответ 404, дорожки не прочитаны</span></div></div>
+<div class="row"><div class="main"><span class="name">Сервер плеера в последнем запросе</span><span class="sum">Сервер плеера не выбирался: запрос эпизода вернул 404</span></div></div>
+<div class="row"><div class="main"><span class="name">Срок токена</span><span class="sum">Доступ не подтверждён — срок токена не определяется</span></div></div>
+</div></div>
+
+<div><div class="case-label">Рама B6 — наблюдение: 200 JSON без Animelib, 21.12 10:44 (не доказывает отклонение: ветвь остаётся «Нейтральное»)</div><div class="case">
+<div class="row"><div class="main"><span class="name">Последний запрос эпизода</span><span class="sum">21.12 10:44 — запрос эпизода вернул 200, JSON</span></div></div>
+<div class="row"><div class="main"><span class="name">Дорожки в последнем ответе</span><span class="sum">21.12 10:44 — в ответе 0 дорожек Animelib и 2 дорожки Kodik. Отсутствие Animelib не доказывает отклонение токена</span></div></div>
+<div class="row"><div class="main"><span class="name">Сервер плеера в последнем запросе</span><span class="sum">21.12 10:44 — video1.cdnlibs.org, фолбэк: /api/constants не дал списка серверов</span></div></div>
+<div class="row"><div class="main"><span class="name">Срок токена</span><span class="sum">Доступ не подтверждён — срок токена не определяется</span></div></div>
+</div></div>
+
+<h3>C · Срок токена и сервер: только то, что выводимо из наблюдения</h3>
+<div><div class="case-label">Рама C1 — наблюдение: 13.01 12:00, после подтверждения 21.12 10:41 (верхняя граница срока)</div><div class="case">
+<div class="row"><div class="main"><span class="name">Срок токена</span><span class="sum">13.01 12:00 — истекает не позднее чем через 8 дней (21.01): 31 сутки от первого подтверждения 21.12 10:41</span></div></div>
+</div></div>
+<div><div class="case-label">Рама C2 — наблюдение: 22.01 09:12, после подтверждения 21.12 10:41 (срок истёк — выводимо из времени наблюдения, не из exp JWT)</div><div class="case">
+<div class="row"><div class="main"><span class="name">Срок токена</span><span class="sum">22.01 09:12 — с последнего подтверждения 21.12 10:41 прошло больше 31 суток: срок токена истёк</span></div></div>
+</div></div>
+<div><div class="case-label">Рама C3 — наблюдение: /api/constants ответил списком; выбранный хост — из него</div><div class="case">
+<div class="row"><div class="main"><span class="name">Сервер плеера в последнем запросе</span><span class="sum">21.12 10:41 — video1.cdnlibs.org, выбран из /api/constants</span></div></div>
+</div></div>
+</div>
+</div>
+</div>
+
+<div class="frame note" data-theme="light">
+<h2>Замысел направления E · диагностика как четвёртая категория</h2>
+<p><strong>Идея.</strong> «04 Диагностика» — четыре обычные Preference-строки после «03 Студии», без переключателей, иконок, цвета и действий. Она даёт пользователю с «пустым плеером» самый дешёвый ответ: что вернул последний запрос эпизода, сколько и каких дорожек пришло, какой хост реально отработал и какой срок у токена. Ничего не нажимается — строки только читаются.</p>
+<p><strong>Выводимо пассивно</strong> (уже идущие запросы, запись в момент ответа, ни одного дополнительного запроса): исход последнего запроса эпизода по классификатору 200 / 401-JSON / 403-HTML / 404-JSON (GAPS row 10); число дорожек Animelib и Kodik в последнем ответе 200 JSON; хост video1.cdnlibs.org из /api/constants или фолбэк (GAPS row 6/8); верхняя граница срока токена из времени наблюдения.</p>
+<p><strong>Напряжение с конституцией.</strong> v2 запрещает любое состояние, которого источник не может знать достоверно. Направление стоит ровно на этой границе и выживает только потому, что каждая строка — наблюдение с локальной датой и временем, а не живой статус. Было бы ложью и НЕ включено: «Токен активен» без даты (открытие настроек — не проверка); «осталось N дней» по exp из JWT (штатной проверки нет, срок отсчитывается от выдачи); «video1 доступен» (health-check не выполняется); счётчики дорожек при 403 HTML, 404 или до первого запроса; кнопка «Проверить токен».</p>
+<p><strong>Срок токена</strong> показан только как верхняя граница: выдача не позже первого подтверждения T0, срок не более 31 суток ⇒ истекает не позднее T0 + 31 день; вердикт «истёк» — только если с последнего подтверждения прошло больше 31 суток. Категория остаётся подчинённой списку: тот же голос summary, та же геометрия ряда ≥56px, тот же перенос на 320px.</p>
+</div>
+
+</div></body></html>

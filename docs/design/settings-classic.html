@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-width" content="412">
+<meta name="artboard-height" content="2900">
+<title>Animelib · настройки источника — канон A (v2)</title>
+<style>
+:root{--bg:#faf9f6;--surface:#ffffff;--text:#202420;--muted:#5b625b;--border:#dedfd8;--accent:#24634d;
+--t-sm:14px;--t-base:16px;--t-title:18px;--s4:16px;--s5:20px;--s6:24px}
+[data-theme=dark]{--bg:#171c19;--surface:#222a25;--text:#f2f3ed;--muted:#b1bdb3;--border:#3c4940;--accent:#a5d8bb}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:#e9e8e3;padding:24px 12px}
+.wrap{width:100%;max-width:412px;margin:0 auto}
+.board{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:28px}
+.bar{padding:14px var(--s4);font-size:var(--t-title);font-weight:600;border-bottom:1px solid var(--border)}
+.bar small{display:block;font-size:var(--t-sm);font-weight:400;color:var(--muted);margin-top:3px;line-height:1.35}
+.cat{padding:18px var(--s4) 6px;font-size:var(--t-sm);font-weight:600;color:var(--muted)}
+.row{display:flex;align-items:center;gap:var(--s4);min-height:56px;padding:12px var(--s4);border-bottom:1px solid var(--border)}
+.main{flex:1 1 auto;min-width:0;max-width:100%}
+.name{font-size:var(--t-base);font-weight:500;display:block}
+.sum{font-size:var(--t-sm);color:var(--muted);display:block;margin-top:3px;line-height:1.35;overflow-wrap:anywhere}
+.sw{width:36px;height:20px;border-radius:999px;background:var(--border);position:relative;flex:none}
+.sw.on{background:var(--accent)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on::after{left:18px}
+.reg{padding:var(--s4);display:grid;gap:12px}
+.flabel{font-size:var(--t-sm);color:var(--muted);font-weight:600;margin-bottom:4px}
+.state{border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--surface)}
+.note{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:var(--s5)}
+.note h2{font-size:var(--t-title);margin-bottom:8px}
+.note p,.note li{font-size:var(--t-sm);line-height:1.5;color:var(--muted)}
+.note ul{padding-left:18px;margin-top:6px}
+</style></head><body><div class="wrap">
+<div class="board">
+<div class="bar">Animelib · ru<small>Канон A (v2). Рама 1: pref_use_max_quality = OFF → 7 записей, светлая тема. Состояние токена в раме: «Доступ подтверждён». Тема мокапа НЕ связана с состоянием.</small></div>
+<div class="cat">01 Доступ · 1 запись</div>
+<div class="row"><div class="main"><span class="name">Токен доступа</span><span class="sum">21.12 10:41 — с этим токеном были доступны дорожки Animelib</span></div></div>
+<div class="cat">02 Воспроизведение · 5 записей</div>
+<div class="row"><div class="main"><span class="name">Сервер плеера</span><span class="sum">Основной</span></div></div>
+<div class="row"><div class="main"><span class="name">Использовать максимальное качество</span><span class="sum">Для каждой студии озвучки выбирается максимальное качество</span></div><div class="sw"></div></div>
+<div class="row"><div class="main"><span class="name">Предпочитаемое качество</span><span class="sum">1080p, 720p</span></div></div>
+<div class="row"><div class="main"><span class="name">Дорожки Kodik</span><span class="sum">Некоторые видео доступны только в Kodik, но он может работать нестабильно</span></div><div class="sw on"></div></div>
+<div class="row"><div class="main"><span class="name">Игнорировать субтитры</span><span class="sum">Исключает видео с субтитрами</span></div><div class="sw on"></div></div>
+<div class="cat">03 Студии · 1 запись</div>
+<div class="row"><div class="main"><span class="name">Предпочитаемые студии озвучки</span><span class="sum">AniDUB, SunnyDUB — через запятую</span></div></div>
+</div>
+<div class="board" data-theme="dark">
+<div class="bar">Animelib · ru<small>Канон A (v2). Рама 2: pref_use_max_quality = ON → 6 записей (pref_quality скрыт), тёмная тема. Состояние токена в раме: «Транспортный блок». Тема мокапа НЕ связана с состоянием.</small></div>
+<div class="cat">01 Доступ · 1 запись</div>
+<div class="row"><div class="main"><span class="name">Токен доступа</span><span class="sum">21.12 09:58 — защита сайта заблокировала запрос к Animelib. Повторите позже</span></div></div>
+<div class="cat">02 Воспроизведение · 4 записи</div>
+<div class="row"><div class="main"><span class="name">Сервер плеера</span><span class="sum">Резервный 1</span></div></div>
+<div class="row"><div class="main"><span class="name">Использовать максимальное качество</span><span class="sum">Для каждой студии озвучки выбирается максимальное качество</span></div><div class="sw on"></div></div>
+<div class="row"><div class="main"><span class="name">Дорожки Kodik</span><span class="sum">Некоторые видео доступны только в Kodik, но он может работать нестабильно</span></div><div class="sw"></div></div>
+<div class="row"><div class="main"><span class="name">Игнорировать субтитры</span><span class="sum">Исключает видео с субтитрами</span></div><div class="sw on"></div></div>
+<div class="cat">03 Студии · 1 запись</div>
+<div class="row"><div class="main"><span class="name">Предпочитаемые студии озвучки</span><span class="sum">Студии не выбраны. Показываются все студии</span></div></div>
+</div>
+<div class="board">
+<div class="bar">Реестр состояний токена (демонстрация, вне пользовательского экрана)<small>Каждая рама = одна ветвь словаря DESIGN.md v2 §Interaction Grammar. Носитель — только текст summary; без цвета, иконок и связи с темой. Подпись каждой рамы обязательна.</small></div>
+<div class="reg">
+<div><div class="flabel">Рама 1 — состояние: Отсутствует</div><div class="state"><span class="name">Токен доступа</span><span class="sum">Вставьте Bearer-токен аккаунта animelib.org для доступа к дорожкам Animelib</span></div></div>
+<div><div class="flabel">Рама 2 — состояние: Нейтральное (переходное)</div><div class="state"><span class="name">Токен доступа</span><span class="sum">Токен сохранён. Доступ пока не подтверждён</span></div></div>
+<div><div class="flabel">Рама 3 — состояние: Доступ подтверждён</div><div class="state"><span class="name">Токен доступа</span><span class="sum">21.12 10:41 — с этим токеном были доступны дорожки Animelib</span></div></div>
+<div><div class="flabel">Рама 4 — состояние: Отклонён</div><div class="state"><span class="name">Токен доступа</span><span class="sum">21.12 11:02 — Animelib отклонил токен. Обновите токен</span></div></div>
+<div><div class="flabel">Рама 5 — состояние: Транспортный блок</div><div class="state"><span class="name">Токен доступа</span><span class="sum">21.12 09:58 — защита сайта заблокировала запрос к Animelib. Повторите позже</span></div></div>
+</div></div>
+<div class="note"><h2>Замысел направления · канон A (v2)</h2>
+<p>Буквальная платформенность: плоский AndroidX-список, имя 16px первым, summary 14px вторым, три свитча, никаких собственных слоёв. Состояние токена живёт исключительно в тексте summary вместе с локальной датой и временем последнего наблюдения (DESIGN.md v2 §Motion).</p>
+<p>Исправления после crit-c2: добавлена потерянная строка «Предпочитаемое качество» (светлая рама теперь действительно 7 записей при max-quality OFF, тёмная — 6 при ON); ряды стали flex с max-width:100% и свитчем flex:none, чтобы контролы не обрезались на 320px; реестр состояний расширен до пяти ветвей (добавлена нейтральная «Токен сохранён. Доступ пока не подтверждён»); темы разведены с состояниями явными подписями; пустое значение студий переформулировано самоназывающейся фразой.</p>
+<p>Отличия от отклонённых вариантов: вердикт не перекрывает имя (B), высота строк ≥56px ≥ платформенного минимума 48dp (C), демонстрационный реестр вынесен за пределы пользовательского экрана и подписан (B, C).</p>
+</div>
+</div></body></html>
