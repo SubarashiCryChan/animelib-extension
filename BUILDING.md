@@ -85,7 +85,55 @@ deno run --allow-read tools/url_guard.mjs vendor/anime-extensions/src/ru/animeli
 
 ## CI
 
-`.github/workflows/guards.yml` гоняет только офлайн-проверки (гарды + скан секретов).
-Gradle-сборка в CI намеренно отсутствует: ей нужны моно-репо, Android SDK 37 и JDK 25,
-а воспроизводить это здесь означало бы клонировать чужие 330 модулей на каждый прогон.
-Сборка проверяется локально, см. таблицу статуса в README.
+Два workflow, оба используют `scripts/build.sh`, то есть CI и локальная сборка — один и тот
+же путь, а не две реализации, которые могут разойтись.
+
+**`.github/workflows/ci.yml`** — на push в `main`, на PR и вручную (`gh workflow run ci.yml`):
+
+| Job | Что | Почему так |
+|---|---|---|
+| `offline` | deno: url_guard 18, token_epoch 14, скан секретов | Дешёвый гейт перед 40 минутами Gradle |
+| `build` | JDK 25 temurin + setup-gradle → `./scripts/build.sh` (`TASK=assembleDebug spotlessCheck`) → сверка версии по aapt2 и подписчика по debug-keystore → artifact `animelib-debug-apk` (14 дней) | `needs: offline`; toolchain скопирован из CI upstream, который не ставит Android SDK явно (образ runner'а + авто-докачка AGP) |
+
+**`.github/workflows/release.yml`** — на тег `v*` и вручную (`gh workflow run release.yml`,
+тег можно оставить пустым: тогда workflow создаст `v<версия модуля>` на текущем HEAD и запушит
+его). Порядок шагов и что он гарантирует:
+
+1. Офлайн-гейт (гарды + скан секретов) — публикация не начинается, если он красный.
+2. `./scripts/version.sh --check "$TAG"` — тег обязан совпасть с версией, которую вычисляет
+   модуль (`versionName = libVersion.versionCode`, `ExtensionPlugin.kt:138-142`).
+3. `TASK=assembleRelease ./scripts/build.sh` — с ключом из `SIGNING_KEY_B64`, если он задан;
+   без него upstream-плагин падает на debug-keystore (`:87-91`), и это **не** ошибка сборки.
+4. `scripts/verify-signature.sh` — отпечаток подписанта APK сравнивается с сертификатом
+   keystore, который был подан в сборку. «Секрет задан» ≠ «APK подписан этим ключом».
+5. `scripts/version.sh --check "$TAG" --apk …` — версия сверяется с самим артефактом через
+   aapt2, а не с исходником, который «должен» её дать.
+6. `scripts/release-notes.sh` — заметки включают состояние подписи, чек-сумму, установку и
+   явный список «не проверено».
+7. Отказ перезаписывать существующий релиз того же тега (иначе второй прогон молча подменил бы
+   артефакт, который кто-то уже поставил).
+8. `gh release create` с APK и `SHA256SUMS.txt`.
+
+Секреты релиза (все четыре — из `scripts/make-keystore.sh`): `SIGNING_KEY_B64`, `ALIAS`,
+`KEY_STORE_PASSWORD`, `KEY_PASSWORD`. Формат — base64 keystore'а целиком, как делает
+upstream (`echo ${{ secrets.SIGNING_KEY }} | base64 -d > signingkey.jks`).
+
+Gradle-сборки в **офлайн-**проверках нет намеренно: ей нужны моно-репо, Android SDK 37 и
+JDK 25, а воспроизводить это в репозитории означало бы клонировать чужие 330 модулей на
+каждый прогон.
+
+## Ключ подписи релиза
+
+`scripts/make-keystore.sh` генерирует PKCS12-keystore, пишет его в `~/.config/animelib-extension/`
+(вне репозитория, `chmod 600`), печатает отпечаток сертификата и загружает четыре секрета через
+`gh`. Особенности, проверенные локально:
+
+* JDK 9+ по умолчанию не поддерживает отдельный пароль ключа в PKCS12 — keytool игнорирует
+  `-keypass`. Поэтому `-storetype` задан явно, а `KEY_STORE_PASSWORD` и `KEY_PASSWORD`
+  получают одно и то же значение (плагин читает их раздельно).
+* Потеря ключа необратима: следующее приложение с другим подписчиком не установится поверх
+  (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), а переустройка стирает настройки источника, включая
+  вставленный Bearer-токен. Скрипт отказывается перезаписывать существующий keystore без
+  `--force` и требует бэкап до всего остального.
+* `--dry-run` генерирует ключ и ничего не загружает — этим путём проверены флаги keytool,
+  `base64`, разбор отпечатка и вся цепочка вплоть до `verify-signature.sh` включительно.

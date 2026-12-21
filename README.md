@@ -33,9 +33,22 @@ from `yuzono/anime-extensions` @ `b549368` under Apache-2.0 — see [NOTICE.md](
 | Состояние токена не врёт при A→B→A | Офлайн-гард [`tools/token_epoch.mjs`](tools/token_epoch.mjs) 14/14 (SIM1 ловит запаздывающий ответ), плюс подтверждение в UI на устройстве |
 | Конструкция URL не устареет молча | Офлайн-гард [`tools/url_guard.mjs`](tools/url_guard.mjs) 18/18; оба гарды извлекают конструкцию из исходника, а не сравнивают с копией |
 
+| Сборка release (R8) | `TASK=assembleRelease ./scripts/build.sh` → BUILD SUCCESSFUL, `aniyomi-ru.animelib-v16.23-release.apk` **111 KiB** против 363 KiB debug, `minifyReleaseWithR8` без ошибок и без missing-rule warning |
+| Подпись релиза | Цепочка проверена end-to-end одноразовым ключом: `SIGNING_KEY_B64` → `vendor/signingkey.jks` → подписанный APK → `scripts/verify-signature.sh` сверяет отпечаток подписанта с сертификатом keystore. Позитив совпал, два негативных контроля (другой ключ, debug-APK против релизного ключа) упали |
+| Версия артефакта | `scripts/version.sh` читает `versionName`/`versionCode` из самого APK через aapt2; сверка с тегом падает на подмене `versionCode` в build-файле (проверено) |
+| CI | `ci.yml`: офлайн-гейт → debug-сборка + `spotlessCheck` → артефакт. `release.yml`: тег `v*` → релиз APK с проверкой версии и подписи |
+
 ### Что НЕ проверено (не «не сделано», а «нет доказательства»)
 
-* Release-сборка, подпись, установка из `repo`-индекса хост-приложения — только debug-APK.
+* **Release-APK не запускался на устройстве.** Сборка с R8 проходит и подпись проверяется
+  цепочкой до `verify-signature.sh`, но живое поведение минифицированного APK — отдельный
+  риск: на устройстве прогонялся только debug. Прогон release-сборки на устройстве — первое,
+  что стоит сделать перед тем, как рекомендовать этот артефакт другим.
+* Постоянного ключа подписи **пока нет**: цепочка проверена одноразовым ключом, созданным для
+  теста и удалённым после. Пока `SIGNING_KEY_B64` не задан, `release.yml` публикует
+  debug-подписанный APK и пишет об этом в заметках релиза прямым текстом.
+* Установка из `repo`-индекса хост-приложения: здесь публикуется только APK-файл, `repo.json`
+  не формируется (upstream делает индекс в своём отдельном репо `yuzono/aniyomi-repo`).
 * `/api/auth/me` с **валидным** Bearer: эндпоинт жив (401 JSON анонимно и с поддельным
   токеном), но настоящий токен есть только в приложении.
 * `video_domain` в ответе (`main` / `secondary_1` / `secondary_2`) — код его игнорирует и
@@ -84,20 +97,28 @@ docs/CONTRACT.md          контракт расширения: хуки, пл�
 docs/GAPS.md              48 строк «код ↔ спека» с вердиктами и живыми подтверждениями
 docs/PROBES.md            журнал живых проб P1–P10: что, когда, какой ответ
 docs/PR_BODY.md           тело PR в upstream (англ.), с разделом «нужно решение мейнтейнера»
-docs/GITHUB.md            состояние выкладки: remote'ы, как открыть PR отсюда
+docs/GITHUB.md            состояние выкладки: remote'ы, CI, как открыть PR отсюда
 docs/DESIGN.md            спецификация экрана настроек (порядок записей, словари summary)
 docs/design/              мокапы настроек (канон + отклонённые направления) и токены
 tools/                    офлайн-гарды: url_guard.mjs (18), token_epoch.mjs (14)
 tools/kotlin/             JUnit-тест URL, вынесенный из модуля (Gradle его не собирает)
-scripts/                  build.sh (сборка в vendor), check.sh, check-secrets.mjs
+scripts/                  build.sh, check.sh, version.sh, verify-signature.sh,
+                          release-notes.sh, make-keystore.sh, check-secrets.mjs
+.github/workflows/        ci.yml (офлайн-гейт + сборка debug APK), release.yml (релиз APK)
 ```
 
 ## Сборка и проверки
 
 ```bash
 ./scripts/check.sh        # офлайн: 18/18 + 14/14 + скан секретов, сети не требует
-./scripts/build.sh        # клонирует upstream в vendor/, подкладывает модуль, собирает APK
+./scripts/build.sh        # debug APK: клонирует upstream в vendor/, сужает до одного модуля
+TASK=assembleRelease ./scripts/build.sh    # release APK (R8): 111 KiB против 363 KiB debug
 ```
+
+То же самое в CI: `ci.yml` гоняет офлайн-гейт, затем собирает debug-APK с `spotlessCheck` и
+прикрепляет артефакт; `release.yml` по тегу `v*` собирает release-APK и публикует GitHub Release
+с проверкой версии (по aapt2 из самого APK) и состояния подписи. Подробности и ключ подписи —
+[BUILDING.md](BUILDING.md).
 
 Подробности, требования к JDK/SDK и известные грабли — [BUILDING.md](BUILDING.md).
 

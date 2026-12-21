@@ -15,7 +15,9 @@
 | Коммит | Содержание |
 |---|---|
 | `8d16e1b450363a675f06d5b82a3470412b5fcc94` | `src/ru/animelib/**` — сам патч. Сообщение коммита = будущий текст коммита в upstream, сверено с диффом по всем 20 утверждениям |
-| второй | `README.md`, `NOTICE.md`, `BUILDING.md`, `LICENSE`, `docs/`, `tools/`, `scripts/`, `.github/`, `.gitignore` |
+| `722dd33` | `README.md`, `NOTICE.md`, `BUILDING.md`, `LICENSE`, `docs/`, `tools/`, `scripts/`, `.github/workflows/guards.yml`, `.gitignore` |
+| `26f7662` | исправление команды смены видимости в этом файле |
+| далее | CI и release: `ci.yml`, `release.yml`, `scripts/{version,verify-signature,release-notes,make-keystore}`, `*.jks` в `.gitignore`; `guards.yml` удалён (его шаги вошли в `ci.yml` и `release.yml`) |
 
 ## Почему приватный
 
@@ -108,7 +110,10 @@ osxkeychain стоит первым, отдавая протухший паро�
 |---|---|
 | `./scripts/build.sh --rerun` | BUILD SUCCESSFUL, **111 задач executed** (не up-to-date, не из кэша) |
 | APK из `scripts/build.sh` | `dist/aniyomi-ru.animelib-v16.23-debug.apk`, 363 КиБ, 20 записей; **0 различающихся записей** против APK, собранного в моно-репо и стоявшего на устройстве (разнятся только ZIP-контейнер и подпись) |
-| `./scripts/check.sh` | url_guard 18/18, token_epoch 14/14, secret scan clean (32 текстовых файла) |
+| `./scripts/check.sh` | url_guard 18/18, token_epoch 14/14, secret scan clean |
+| `TASK=assembleRelease ./scripts/build.sh` | BUILD SUCCESSFUL, release APK 111 KiB, `minifyReleaseWithR8` без ошибок и без missing-rule warning |
+| Подпись (одноразовый тестовый ключ) | `verify-signature.sh`: позитив совпал, 2 негативных контроля упали (другой ключ; debug-APK против релизного ключа) |
+| Версия из APK (aapt2) | `version.sh --check` падает на неверном теге и на подмене `versionCode` в build-файле |
 | Устройство | A063, Android 15, arm64, `app.anikku.beta`; `versionCode=23`, `DEBUGGABLE` |
 | Живой след | `fetchPreferredVideoServer: chosen=https://video1.cdnlibs.org/.аs/ preference=Основной`; `mpv` + `c2.qti.avc.decoder` разбирали кадры |
 | Пробы | P1–P10 закрыты 2026-12-21; «блока IP» не существовало — отсутствие непустого `Referer` |
@@ -119,7 +124,23 @@ osxkeychain стоит первым, отдавая протухший паро�
 
 ## CI
 
-`.github/workflows/guards.yml` — только офлайн-проверки (гарды + скан секретов) на каждый
-push и PR. Gradle-сборки там нет намеренно: ей нужны моно-репо, Android SDK 37 и JDK 25,
-а клонировать 330 чужих модулей на каждый прогон — значит вернуть в git именно то,
-чего здесь быть не должно.
+Два workflow, оба вызывают те же скрипты, что и локально (`scripts/build.sh`,
+`scripts/check.sh`), поэтому CI и локальная сборка не могут разойтись:
+
+| Workflow | Триггер | Что делает |
+|---|---|---|
+| `ci.yml` | push в `main`, PR, вручную | job `offline` (гарды 18+14, скан секретов) → job `build` (JDK 25 temurin, setup-gradle, `TASK=assembleDebug spotlessCheck`, сверка версии по aapt2 и подписчика по debug-keystore, artifact `animelib-debug-apk` на 14 дней) |
+| `release.yml` | тег `v*`, вручную | офлайн-гейт → проверка тега → `TASK=assembleRelease` → `verify-signature.sh` → проверка версии по APK → `release-notes.sh` → отказ перезаписи → `gh release create` с APK и `SHA256SUMS.txt` |
+
+Секреты для подписанного релиза: `SIGNING_KEY_B64`, `ALIAS`, `KEY_STORE_PASSWORD`,
+`KEY_PASSWORD` (создаются одной командой `./scripts/make-keystore.sh`). Без них релиз
+публикуется debug-подписанным и говорит об этом в заметках — это не тихая деградация.
+
+Toolchain скопирован из CI upstream (`yuzono/anime-extensions`): `setup-java` 25/temurin +
+`gradle/setup-gradle`, Android SDK не ставится явно — его даёт образ runner'а, а недостающие
+компоненты докачивает AGP. Действия запинены по SHA коммита, как в upstream:
+`actions/checkout` v7.0.1, `setup-java` v6.3.0, `setup-gradle` v6.5.0, `upload-artifact`
+v7.0.2, `denoland/setup-deno` v2.0.5 (`22d081f`, получен из GitHub API по тегу).
+
+Прежний `guards.yml` удалён: его шаги стали job `offline` внутри `ci.yml` и первым гейтом
+`release.yml`. Два workflow с одной логикой разошлись бы молча.

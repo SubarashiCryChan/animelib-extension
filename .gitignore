@@ -4,6 +4,11 @@ vendor/
 dist/
 *.apk
 
+# Ключ подписи. Никогда не коммитится: scripts/make-keystore.sh пишет его в ~/.config,
+# а в CI ключ приходит из секрета SIGNING_KEY_B64 и существует только внутри vendor/.
+*.jks
+*.keystore
+
 # Артефакты инструментов сборки
 .gradle/
 build/

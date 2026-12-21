@@ -9,7 +9,13 @@
 # Usage:
 #   ./scripts/build.sh [--rerun]
 #   TASK=compileDebugKotlin ./scripts/build.sh
+#   TASK=assembleRelease SIGNING_KEY_B64=<base64> ./scripts/build.sh
 #   VENDOR=/path/to/checkout ./scripts/build.sh
+#
+# Signing: ExtensionPlugin.kt:76-91 reads signingkey.jks from the monorepo root plus
+# KEY_STORE_PASSWORD / ALIAS / KEY_PASSWORD from the environment, and falls back to the
+# debug key when the file is absent. So SIGNING_KEY_B64 is optional here in exactly the
+# same way it is upstream: unset means a debug-signed artefact, never a silent failure.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -44,6 +50,9 @@ git -C "$VENDOR" checkout --quiet --detach "$BASELINE"
 # may be overwritten) and drop untracked build output, so every run starts from pristine base.
 git -C "$VENDOR" restore --quiet --source=HEAD --worktree -- .
 git -C "$VENDOR" clean -fdq -- "$MODULE_REL" settings.gradle.kts
+# Drop a keystore left over by a previous run: reusing it silently would sign this build
+# with a key nobody asked for. It is re-created below only if SIGNING_KEY_B64 is provided.
+rm -f "$VENDOR/signingkey.jks"
 
 # ---------------------------------------------------------------- 2. drop our module in
 echo "==> copying $MODULE_REL from this repo over the upstream module"
@@ -73,6 +82,21 @@ print("   loadAllIndividualExtensions() -> loadIndividualExtension(\"ru\", \"ani
 PY
 
 # ---------------------------------------------------------------- 4. toolchain
+if [ -n "${SIGNING_KEY_B64:-}" ]; then
+  printf '%s' "$SIGNING_KEY_B64" | base64 -d > "$VENDOR/signingkey.jks"
+  chmod 600 "$VENDOR/signingkey.jks"
+  echo "==> vendor/signingkey.jks written ($(wc -c < "$VENDOR/signingkey.jks") bytes)"
+  # ExtensionPlugin reads these three from the environment. Export them explicitly so the
+  # values reach the Gradle daemon regardless of how it was started.
+  : "${ALIAS:?SIGNING_KEY_B64 given but ALIAS is unset}"
+  : "${KEY_STORE_PASSWORD:?SIGNING_KEY_B64 given but KEY_STORE_PASSWORD is unset}"
+  : "${KEY_PASSWORD:?SIGNING_KEY_B64 given but KEY_PASSWORD is unset}"
+  export ALIAS KEY_STORE_PASSWORD KEY_PASSWORD
+  unset SIGNING_KEY_B64
+else
+  echo "==> no SIGNING_KEY_B64: release builds will be debug-signed (ExtensionPlugin fallback)"
+fi
+
 if [ ! -f "$VENDOR/local.properties" ] || ! grep -q '^sdk.dir=' "$VENDOR/local.properties"; then
   SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$SDK_DEFAULT}}"
   if [ ! -d "$SDK" ]; then
@@ -99,13 +123,40 @@ fi
 
 # ---------------------------------------------------------------- 5. build
 # Gradle project paths use colons, not slashes: src/ru/animelib -> :src:ru:animelib
+# TASK may hold several tasks separated by spaces; a leading ':' means "use verbatim".
 GRADLE_MODULE=":${MODULE_REL//\//:}"
-echo "==> ./gradlew $GRADLE_MODULE:$TASK $RERUN"
-"$VENDOR/gradlew" -p "$VENDOR" "$GRADLE_MODULE:$TASK" $RERUN
+IFS=' ' read -r -a TASK_ARR <<< "$TASK"
+GRADLE_TASKS=()
+for t in "${TASK_ARR[@]}"; do
+  [ -n "$t" ] || continue
+  case "$t" in
+    :*) GRADLE_TASKS+=("$t") ;;
+    *) GRADLE_TASKS+=("$GRADLE_MODULE:$t") ;;
+  esac
+done
+if [ "${#GRADLE_TASKS[@]}" -eq 0 ]; then
+  echo "TASK resolved to nothing" >&2
+  exit 2
+fi
+
+echo "==> ./gradlew ${GRADLE_TASKS[*]} $RERUN"
+"$VENDOR/gradlew" -p "$VENDOR" "${GRADLE_TASKS[@]}" $RERUN
 
 # ---------------------------------------------------------------- 6. collect artefacts
 OUT="$REPO/dist"
 mkdir -p "$OUT"
+
+WANTS_APK=0
+for t in "${TASK_ARR[@]}"; do
+  case "$t" in
+    assemble*) WANTS_APK=1 ;;
+  esac
+done
+if [ "$WANTS_APK" -eq 0 ]; then
+  echo "==> no assemble* task: build verified, nothing to collect"
+  exit 0
+fi
+
 # Portable across bash 3.2 (macOS /bin/bash) and bash 5.
 FOUND="$(find "$VENDOR/$MODULE_REL/build/outputs" -name '*.apk' -print)"
 if [ -z "$FOUND" ]; then
@@ -120,9 +171,28 @@ while IFS= read -r apk; do
   echo "==> $(basename "$apk")  $(( $(wc -c < "$apk") / 1024 )) KiB -> dist/"
 done <<< "$FOUND"
 
+# Checksums next to the artefacts, so a downloaded APK can be verified against the release.
+# Linux runners have sha256sum; macOS has shasum. Prefer whichever exists.
+if command -v sha256sum >/dev/null 2>&1; then
+  ( cd "$OUT" && sha256sum ./*.apk > SHA256SUMS.txt )
+else
+  ( cd "$OUT" && shasum -a 256 ./*.apk > SHA256SUMS.txt )
+fi
+echo "==> dist/SHA256SUMS.txt"
+
+if [ -f "$VENDOR/signingkey.jks" ]; then
+  SIGN_STATE="signed with the key supplied via SIGNING_KEY_B64"
+  SIGN_HINT="./scripts/verify-signature.sh --apk dist/$FIRST --keystore $VENDOR/signingkey.jks --storepass \"\$KEY_STORE_PASSWORD\" --alias \"\$ALIAS\""
+else
+  SIGN_STATE="debug-signed (no SIGNING_KEY_B64 given)"
+  SIGN_HINT="./scripts/make-keystore.sh   # to produce a release that can be updated later"
+fi
+echo "==> artefact signature: $SIGN_STATE"
+
 cat <<EOF
 
 Next:
   ./scripts/check.sh                            # offline guards + secret scan
-  adb install -r dist/$FIRST                    # debug signature: uninstall the store build first
+  adb install -r dist/$FIRST                    # a different signature requires uninstall first
+  $SIGN_HINT
 EOF
