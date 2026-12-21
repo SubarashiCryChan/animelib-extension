@@ -7,7 +7,7 @@
 
 | Remote | Адрес | Роль |
 |---|---|---|
-| `origin` | `https://github.com/SubarashiCryChan/animelib-extension` | **этот** репозиторий: только расширение и его комплект. Приватный (см. ниже) |
+| `origin` | `https://github.com/SubarashiCryChan/animelib-extension` | **этот** репозиторий: только расширение и его комплект. Публичный (см. «Видимость») |
 | `upstream` | `https://github.com/yuzono/anime-extensions` | моно-репо, pull-only. Туда пушить нельзя (`CONTRIBUTING.md`, правило владельца рабочего клона) |
 
 История:
@@ -17,23 +17,31 @@
 | `8d16e1b450363a675f06d5b82a3470412b5fcc94` | `src/ru/animelib/**` — сам патч. Сообщение коммита = будущий текст коммита в upstream, сверено с диффом по всем 20 утверждениям |
 | `722dd33` | `README.md`, `NOTICE.md`, `BUILDING.md`, `LICENSE`, `docs/`, `tools/`, `scripts/`, `.github/workflows/guards.yml`, `.gitignore` |
 | `26f7662` | исправление команды смены видимости в этом файле |
-| далее | CI и release: `ci.yml`, `release.yml`, `scripts/{version,verify-signature,release-notes,make-keystore}`, `*.jks` в `.gitignore`; `guards.yml` удалён (его шаги вошли в `ci.yml` и `release.yml`) |
+| `c1ec673` | **твоя правка** через веб-редактор: удалён раздел «Исправление, которое касается документации» из README |
+| `1c2a164` | CI и release: `ci.yml`, `release.yml`, `scripts/{version,verify-signature,release-notes,make-keystore}.sh`, `*.jks` в `.gitignore`; `guards.yml` удалён (его шаги вошли в `ci.yml` и `release.yml`) |
 
-## Почему приватный
+## Видимость: публичный
 
-`docs/ANIMELIB.md` — запись исследования чужого API: эндпоинты, DTO, поведение антибота,
-зеркала, JWT-claims (без подписи), id аккаунта и клиентский IP замаскированы,
-`scripts/check-secrets.mjs` это контролирует. Публикация такого — не техническое решение,
-поэтому репозиторий создан **приватным**, а публичным его делаешь ты:
+Репо сделан **публичным** 2026-12-21 по явной просьбе (`gh repo edit --visibility public
+--accept-visibility-change-consequences`; флаг обязателен — без него `gh` команду не
+выполняет). Проверено API: `{"visibility":"PUBLIC","isPrivate":false}`.
 
-```bash
-gh repo edit SubarashiCryChan/animelib-extension \
-  --visibility public --accept-visibility-change-consequences
-```
+Что это означает для содержимого: `docs/ANIMELIB.md` — запись исследования чужого API
+(эндпоинты, DTO, поведение антибота, зеркала, JWT-claims без подписи). Личные идентификаторы
+(id аккаунта `animelib.org`, клиентский IP из дампа cookie) в этих копиях замаскированы,
+`scripts/check-secrets.mjs` ловит их возврат вместе с JWT-подобными строками, приватными
+ключами, cookie-значениями и токенами GitHub; маскировка проверяется на каждый push и релиз.
 
-Флаг `--accept-visibility-change-consequences` обязателен: `gh repo edit --help` говорит,
-что при использовании `--visibility` без него команда не выполняется. Проверено локально,
-команда не запускалась — репозиторий остаётся приватным до твоего решения.
+Два наблюдения при смене видимости, чтобы не пугаться повтора:
+
+1. Сразу после флага push отвечал `HTTP 403` с текстом `Your repository is disabled`.
+   Состояние было переходным: через несколько минут `ls-remote` и push прошли, API при этом
+   всё это время говорил `disabled: false`, а страница репо отдавала 200 без баннера
+   (`showSpammyBanner: false`). Никаких действий потребовалось.
+2. Пока я готовил CI, в удалённой `main` появился коммит `c1ec673` «Update README.md»
+   (автор CryChan, коммитер GitHub) — правка через веб-редактор, удалившая раздел
+   «Исправление, которое касается документации». Он перебазирован **перед** моим коммитом,
+   удаление сохранено, история линейная.
 
 ## Чего в git нет — и это не потеря
 
@@ -144,3 +152,45 @@ v7.0.2, `denoland/setup-deno` v2.0.5 (`22d081f`, получен из GitHub API 
 
 Прежний `guards.yml` удалён: его шаги стали job `offline` внутри `ci.yml` и первым гейтом
 `release.yml`. Два workflow с одной логикой разошлись бы молча.
+
+### Прогоны, которые состоялись (2026-12-21)
+
+| Workflow | Прогон | Результат |
+|---|---|---|
+| `Build` | [50836469951](https://github.com/SubarashiCryChan/animelib-extension/actions/runs/50836469951) | success с первой попытки: `Offline guards` 6 с (18+14+скан), `Build debug APK` 2м44с — клон vendor, сужение settings, `assembleDebug` + `spotlessCheck`, сверка версии (aapt2) и подписчика (debug-keystore), загрузка артефакта |
+| `Release` | [50837220067](https://github.com/SubarashiCryChan/animelib-extension/actions/runs/50837220067) | success за 1м12с: офлайн-гейт → `Resolve tag` (создан и запушен тег `v16.23` → `1c2a164`) → `assembleRelease` → `verify-signature.sh` → сверка версии по APK → заметки → отказ перезаписи → `gh release create` |
+
+Опубликованный релиз проверен отдельно, уже вне CI, на скачанном файле:
+
+| Проверка скачанного `aniyomi-ru.animelib-v16.23-release.apk` | Результат |
+|---|---|
+| Чек-сумма против `SHA256SUMS.txt` из того же релиза | совпала (`5ca2c7a7…246b06`, 113 869 Б) |
+| `aapt2 dump badging` | `package=eu.kanade.tachiyomi.animeextension.ru.animelib versionCode=23 versionName=16.23`, `minSdk 24`, `targetSdk 37`, label `Aniyomi: Animelib` |
+| `apksigner verify --print-certs` | `V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug` — релиз действительно debug-подписан, как и говорит заголовок «(debug-signed)» |
+| Состав (11 записей, `classes.dex` 211 КБ) | `Animelib`, `pref_auth_token`, `EditTextPreference`, `fetchPreferredVideoServer`, `TokenSnapshot`, `cdnlibs`, `hentaicdn`, `Kodik` присутствуют |
+| R8 против зависимости `:lib:playlistutils` | строка `playlistutils` в dex отсутствует — это **переименование, а не удаление**: `mapping.txt:185` даёт `aniyomi.lib.playlistutils.PlaylistUtils -> w5` с полями, `<clinit>`, `<init>` и лямбдой `extractFromHls`; всего 19 классов библиотеки в карте |
+
+### Открытое решение: ключ подписи релиза
+
+`SIGNING_KEY_B64` не задан, поэтому опубликованный релиз debug-подписан. Это не тихо:
+заголовок релиза — «Animelib (RU) v16.23 (debug-signed)», в заметках отдельное предупреждение,
+что такое приложение не обновится иначе подписанным APK (нужен uninstall, стирающий настройки
+источника вместе с Bearer-токеном).
+
+Когда решение принято:
+
+```bash
+./scripts/make-keystore.sh                 # создаёт ключ, печатает отпечаток, грузит 4 секрета
+gh release delete v16.23 -R SubarashiCryChan/animelib-extension --cleanup-tag --yes
+gh workflow run release.yml -R SubarashiCryChan/animelib-extension
+```
+
+`--cleanup-tag` удаляет и тег: `release.yml` отказывается перезаписывать существующий релиз,
+и это намеренно (второй прогон не должен молча подменять артефакт, который кто-то поставил).
+
+### Что по-прежнему не проверено на release-сборке
+
+Релизный APK ни разу не запускался на устройстве: прогонялся только debug. Минификация —
+отдельный риск, и карта R8 её не снимает, а только показывает, что классы целы. Живой прогон
+release-сборки требует `adb uninstall eu.kanade.tachiyomi.animeextension.ru.animelib`
+(подписи различаются), что потеряет вставленный токен — поэтому это решение, а не мой шаг.

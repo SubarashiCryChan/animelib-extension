@@ -32,11 +32,13 @@ from `yuzono/anime-extensions` @ `b549368` under Apache-2.0 — see [NOTICE.md](
 | Каталог, поиск, фильтры, эпизоды, обложки, зеркала | Пробы P1–P10, закрыты 2026-12-21 живыми запросами — [`docs/PROBES.md`](docs/PROBES.md), [`docs/GAPS.md`](docs/GAPS.md) |
 | Состояние токена не врёт при A→B→A | Офлайн-гард [`tools/token_epoch.mjs`](tools/token_epoch.mjs) 14/14 (SIM1 ловит запаздывающий ответ), плюс подтверждение в UI на устройстве |
 | Конструкция URL не устареет молча | Офлайн-гард [`tools/url_guard.mjs`](tools/url_guard.mjs) 18/18; оба гарды извлекают конструкцию из исходника, а не сравнивают с копией |
-
 | Сборка release (R8) | `TASK=assembleRelease ./scripts/build.sh` → BUILD SUCCESSFUL, `aniyomi-ru.animelib-v16.23-release.apk` **111 KiB** против 363 KiB debug, `minifyReleaseWithR8` без ошибок и без missing-rule warning |
 | Подпись релиза | Цепочка проверена end-to-end одноразовым ключом: `SIGNING_KEY_B64` → `vendor/signingkey.jks` → подписанный APK → `scripts/verify-signature.sh` сверяет отпечаток подписанта с сертификатом keystore. Позитив совпал, два негативных контроля (другой ключ, debug-APK против релизного ключа) упали |
 | Версия артефакта | `scripts/version.sh` читает `versionName`/`versionCode` из самого APK через aapt2; сверка с тегом падает на подмене `versionCode` в build-файле (проверено) |
-| CI | `ci.yml`: офлайн-гейт → debug-сборка + `spotlessCheck` → артефакт. `release.yml`: тег `v*` → релиз APK с проверкой версии и подписи |
+| CI (фактический прогон) | `Build` 50836469951 — success с первой попытки: офлайн-гейт 6 с, сборка debug 2м44с (`assembleDebug` + `spotlessCheck`, сверка версии по aapt2 и подписчика по debug-keystore, артефакт 14 дней) |
+| Release (фактический прогон) | `Release` 50837220067 — success за 1м12с: тег `v16.23` создан и запушен, `assembleRelease`, `verify-signature.sh`, сверка версии по APK, `gh release create` |
+| Скачанный из релиза APK проверен независимо | чек-сумма совпала с `SHA256SUMS.txt` релиза; `aapt2`: `versionCode=23 versionName=16.23`, `minSdk 24`, `targetSdk 37`; `apksigner`: `CN=Android Debug` — поэтому пометка «debug-signed» в заголовке релиза — факт, а не оговорка |
+| R8 не вырезал зависимость | `mapping.txt:185`: `aniyomi.lib.playlistutils.PlaylistUtils -> w5` с полями, `<clinit>`, `<init>` и лямбдой `extractFromHls` (19 классов библиотеки в карте): отсутствие строки `playlistutils` в dex — переименование, а не удаление |
 
 ### Что НЕ проверено (не «не сделано», а «нет доказательства»)
 
